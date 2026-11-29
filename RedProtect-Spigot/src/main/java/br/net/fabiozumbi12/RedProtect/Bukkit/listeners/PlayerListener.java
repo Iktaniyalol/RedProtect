@@ -41,7 +41,7 @@ import de.Keyle.MyPet.MyPetApi;
 import de.Keyle.MyPet.api.entity.MyPet.PetState;
 import de.Keyle.MyPet.api.entity.MyPetBukkitEntity;
 import de.Keyle.MyPet.api.player.MyPetPlayer;
-import me.NoChance.PvPManager.PvPlayer;
+import me.chancesd.pvpmanager.player.CombatPlayer;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
@@ -727,8 +727,18 @@ public class PlayerListener implements Listener {
                 return;
             }
 
+            //Combat tag flee check
+            if (rto != rfrom && RedProtect.get().hooks.checkPvPm() && !rto.getFlagBool("pvp") && !p.hasPermission("redprotect.flag.pvp.bypass")) {
+                CombatPlayer cp = CombatPlayer.get(p);
+                if (cp != null && cp.isInCombat()) {
+                    RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.cantfleepvp");
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+
             if (RedProtect.get().hooks.checkPvPm()) {
-                if (rto.isPvPArena() && !PvPlayer.get(p).hasPvPEnabled() && !rto.canBuild(p)) {
+                if (rto.isPvPArena() && !CombatPlayer.get(p).hasPvPEnabled() && !rto.canBuild(p)) {
                     RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.pvpenabled");
                     e.setCancelled(true);
                     return;
@@ -889,7 +899,7 @@ public class PlayerListener implements Listener {
 
             //Pvp check
             if ((cmds.equalsIgnoreCase("pvp") || cmds.contains(":pvp")) && RedProtect.get().hooks.checkPvPm()) {
-                if (r.isPvPArena() && !PvPlayer.get(p).hasPvPEnabled() && !r.canBuild(p)) {
+                if (r.isPvPArena() && !CombatPlayer.get(p).hasPvPEnabled() && !r.canBuild(p)) {
                     RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.pvpenabled");
                     RedProtect.get().getServer().dispatchCommand(RedProtect.get().getServer().getConsoleSender(), RedProtect.get().getConfigManager().configRoot().flags_configuration.pvparena_nopvp_kick_cmd.replace("{player}", p.getName()));
                 }
@@ -1013,6 +1023,16 @@ public class PlayerListener implements Listener {
         World w = lfrom.getWorld();
 
         if (r != null) {
+
+            //Combat tag flee check
+            if (rfrom != r && RedProtect.get().hooks.checkPvPm() && !r.getFlagBool("pvp") && !p.hasPermission("redprotect.flag.pvp.bypass")) {
+                CombatPlayer cp = CombatPlayer.get(p);
+                if (cp != null && cp.isInCombat()) {
+                    RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.cantfleepvp");
+                    e.setTo(RedProtect.get().getUtil().DenyEnterPlayer(w, lfrom, e.getTo(), r, false));
+                    return;
+                }
+            }
 
             //Enter flag
             if (!r.canEnter(p) && !RedProtect.get().getPermissionHandler().hasPermOrBypass(p, "redprotect.flag.admin.enter")) {
@@ -1556,7 +1576,7 @@ public class PlayerListener implements Listener {
 
             //Pvp check to enter on region
             if (RedProtect.get().hooks.checkPvPm() && !RedProtect.get().getPermissionHandler().hasPermOrBypass(p, "redprotect.flag.admin.forcepvp")) {
-                if (r.isPvPArena() && !PvPlayer.get(p).hasPvPEnabled() && !r.canBuild(p)) {
+                if (r.isPvPArena() && !CombatPlayer.get(p).hasPvPEnabled() && !r.canBuild(p)) {
                     RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.pvpenabled");
                     RedProtect.get().getServer().dispatchCommand(RedProtect.get().getServer().getConsoleSender(), RedProtect.get().getConfigManager().configRoot().flags_configuration.pvparena_nopvp_kick_cmd.replace("{player}", p.getName()));
                 }
@@ -1671,8 +1691,8 @@ public class PlayerListener implements Listener {
             //Pvp check to exit region
             if (er.flagExists("forcepvp") && RedProtect.get().hooks.checkPvPm() && !RedProtect.get().getPermissionHandler().hasPermOrBypass(p, "redprotect.flag.admin.forcepvp")) {
                 if (PvPState.containsKey(p.getName()) && !p.hasPermission("redprotect.forcepvp.bypass")) {
-                    if (PvPState.get(p.getName()) != PvPlayer.get(p).hasPvPEnabled()) {
-                        PvPlayer.get(p).setPvP(PvPState.get(p.getName()));
+                    if (PvPState.get(p.getName()) != CombatPlayer.get(p).hasPvPEnabled()) {
+                        CombatPlayer.get(p).setPvP(PvPState.get(p.getName()));
                     }
                     PvPState.remove(p.getName());
                 }
@@ -1684,7 +1704,7 @@ public class PlayerListener implements Listener {
 
             //Enter check forcepvp flag
             if (r.flagExists("forcepvp") && RedProtect.get().hooks.checkPvPm() && !RedProtect.get().getPermissionHandler().hasPermOrBypass(p, "redprotect.flag.admin.forcepvp")) {
-                PvPlayer pvpp = PvPlayer.get(p);
+                CombatPlayer pvpp = CombatPlayer.get(p);
                 if (r.isForcePVP() != pvpp.hasPvPEnabled()) {
                     PvPState.put(p.getName(), pvpp.hasPvPEnabled());
                     pvpp.setPvP(r.isForcePVP());
@@ -1750,8 +1770,8 @@ public class PlayerListener implements Listener {
             //Pvp check to exit region
             if (er.flagExists("forcepvp") && RedProtect.get().hooks.checkPvPm() && !RedProtect.get().getPermissionHandler().hasPermOrBypass(p, "redprotect.flag.admin.forcepvp")) {
                 if (PvPState.containsKey(p.getName()) && !p.hasPermission("redprotect.forcepvp.bypass")) {
-                    if (PvPState.get(p.getName()) != PvPlayer.get(p).hasPvPEnabled()) {
-                        PvPlayer.get(p).setPvP(PvPState.get(p.getName()));
+                    if (PvPState.get(p.getName()) != CombatPlayer.get(p).hasPvPEnabled()) {
+                        CombatPlayer.get(p).setPvP(PvPState.get(p.getName()));
                     }
                     PvPState.remove(p.getName());
                 }

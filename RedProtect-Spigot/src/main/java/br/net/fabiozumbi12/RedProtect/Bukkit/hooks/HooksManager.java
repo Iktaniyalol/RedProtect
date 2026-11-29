@@ -274,7 +274,17 @@ public class HooksManager {
 
     //check if plugin PvPManager is installed
     public boolean checkPvPm() {
-        return false;
+        Plugin pPvp = Bukkit.getPluginManager().getPlugin("PvPManager");
+        if (pPvp == null || !pPvp.isEnabled()) {
+            return false;
+        }
+        try {
+            Class.forName("me.chancesd.pvpmanager.player.CombatPlayer");
+            return true;
+        } catch (ClassNotFoundException e) {
+            RedProtect.get().logger.warning("PvPManager found, but its API is missing (obfuscated build?). PvP hooks disabled.");
+            return false;
+        }
     }
 
     public boolean checkSC() {
