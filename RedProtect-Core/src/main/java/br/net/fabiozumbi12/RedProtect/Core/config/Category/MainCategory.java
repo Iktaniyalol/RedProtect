@@ -44,6 +44,8 @@ public class MainCategory {
     public double config_version = 8.8;
     @Setting(value = "command-confirm", comment = "Commands who will need to \"rp yes\" or \"rp no\" before use.\nThis will accept only the command name, not alias.")
     public List<String> command_confirm = new ArrayList<>(Arrays.asList("kill", "delete", "redefine", "regen", "undo", "rename", "fileToMysql", "mysqlToFile", "mychunktorp", "single-to-files", "files-to-single", "gpTorp"));
+    @Setting(value = "deny-message-cooldown", comment = "Seconds between the same deny message (\"You can't...\") per player. 0 = disabled.")
+    public int deny_message_cooldown = 3;
     @Setting(value = "allowed-claim-worlds", comment = "WorldProperties where players will be allowed to claim regions.")
     public List<String> allowed_claim_worlds = new ArrayList<>();
     @Setting(value = "file-type", comment = "File type to save regions. Values: \"file\" or \"mysql\"")
@@ -111,10 +113,10 @@ public class MainCategory {
         myMap.put("chest", false);
         myMap.put("door", false);
         myMap.put("ender-chest", false);
-        myMap.put("fire", false);
+        myMap.put("fire", true);
         myMap.put("fishing", false);
         myMap.put("flow", true);
-        myMap.put("flow-damage", false);
+        myMap.put("flow-damage", true);
         myMap.put("gravity", true);
         myMap.put("iceform-player", true);
         myMap.put("iceform-world", true);
@@ -125,7 +127,7 @@ public class MainCategory {
         myMap.put("passives", false);
         myMap.put("press-plate", false);
         myMap.put("pvp", false);
-        myMap.put("smart-door", true);
+        myMap.put("smart-door", false);
         myMap.put("spawn-animals", true);
         myMap.put("spawn-monsters", true);
         myMap.put("teleport", true);

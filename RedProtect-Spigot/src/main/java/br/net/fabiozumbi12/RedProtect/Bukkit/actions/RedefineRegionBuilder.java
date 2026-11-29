@@ -184,11 +184,9 @@ public class RedefineRegionBuilder extends RegionBuilder {
                     JesHook.intent(p.getUniqueId(), Math.abs(reco), false, "SINK", "claim", "region-expand", meta);
                     RedProtect.get().economy.withdrawPlayer(p, Math.abs(reco));
                 }
-                if (reco < 0) {
-                    JesHook.intent(p.getUniqueId(), Math.abs(reco), true, "ADJUSTMENT", "claim", "region-shrink-refund", meta);
-                    RedProtect.get().economy.depositPlayer(p, Math.abs(reco));
+                if (reco >= 0) {
+                    p.sendMessage(RedProtect.get().getLanguageManager().get("economy.region.claimed").replace("{price}", RedProtect.get().getConfigManager().ecoRoot().economy_symbol + reco + " " + RedProtect.get().getConfigManager().ecoRoot().economy_name));
                 }
-                p.sendMessage(RedProtect.get().getLanguageManager().get("economy.region.claimed").replace("{price}", RedProtect.get().getConfigManager().ecoRoot().economy_symbol + reco + " " + RedProtect.get().getConfigManager().ecoRoot().economy_name));
             } else {
                 RedProtect.get().getLanguageManager().sendMessage(p, "regionbuilder.notenought.money", new Replacer[]{new Replacer("{price}", RedProtect.get().getConfigManager().ecoRoot().economy_symbol + reco)});
                 return;
@@ -220,7 +218,7 @@ public class RedefineRegionBuilder extends RegionBuilder {
 
         p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
         p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.claim.left") + (claimused + 1) + RedProtect.get().getLanguageManager().get("general.color") + "/" + (claimUnlimited ? RedProtect.get().getLanguageManager().get("regionbuilder.area.unlimited") : claimLimit));
-        p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.area.used") + " " + (regionArea == 0 ? ChatColor.GREEN + "" + regionArea : ChatColor.RED + "- " + regionArea) + "\n" +
+        p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.area.used") + " " + regionArea + "\n" +
                 RedProtect.get().getLanguageManager().get("regionbuilder.area.left") + " " + (areaUnlimited ? RedProtect.get().getLanguageManager().get("regionbuilder.area.unlimited") : (pLimit - actualArea)));
         p.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.priority.set").replace("{region}", newRegion.getName()) + " " + newRegion.getPrior());
         if (RedProtect.get().getConfigManager().ecoRoot().claim_cost_per_block.enable)

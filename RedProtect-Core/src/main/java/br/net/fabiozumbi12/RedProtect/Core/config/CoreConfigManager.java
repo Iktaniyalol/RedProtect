@@ -104,7 +104,17 @@ public class CoreConfigManager {
             "gravity",
             "flow",
             "iceform-world",
-            "can-grow"));
+            "can-grow",
+            "iceform-player",
+            "fire",
+            "block-transform",
+            "allow-effects",
+            "teleport",
+            "use-potions",
+            "allow-potions",
+            "flow-damage",
+            "silent",
+            "smart-door"));
     public static final List<String> GUI_HIDDEN_FLAGS = new ArrayList<>(Arrays.asList(
             "leaves-decay",
             "gravity",
@@ -112,7 +122,16 @@ public class CoreConfigManager {
             "iceform-world",
             "can-grow",
             "spawn-animals",
-            "spawn-monsters"));
+            "spawn-monsters",
+            "iceform-player",
+            "fire",
+            "block-transform",
+            "allow-effects",
+            "teleport",
+            "use-potions",
+            "allow-potions",
+            "flow-damage",
+            "smart-door"));
     public final HashMap<String, String> backupGuiName = new HashMap<>();
     public final HashMap<String, String> backupGuiDescription = new HashMap<>();
     protected final String headerCfg = """

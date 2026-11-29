@@ -362,9 +362,6 @@ public class CommandHandlers {
             RedProtect.get().getRegionManager().remove(r, w);
             RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.region.deleted") + " " + rname);
             RedProtect.get().logger.addLog("(World " + w + ") Player " + p.getName() + " REMOVED region " + rname);
-
-            // Handle money
-            handleDeleteRegionEconomy(r, p);
         } else {
             RedProtect.get().getLanguageManager().sendMessage(p, "no.permission");
         }
@@ -407,29 +404,8 @@ public class CommandHandlers {
             RedProtect.get().getRegionManager().remove(r, r.getWorld());
             RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.region.deleted") + " " + rname);
             RedProtect.get().logger.addLog("(World " + world + ") Player " + p.getName() + " REMOVED region " + rname);
-
-            // Handle money
-            handleDeleteRegionEconomy(r, p);
         } else {
             RedProtect.get().getLanguageManager().sendMessage(p, "no.permission");
-        }
-    }
-
-    private static void handleDeleteRegionEconomy(Region region, Player player) {
-        // Handle money
-        if (RedProtect.get().getConfigManager().ecoRoot().claim_cost_per_block.enable && RedProtect.get().hooks.checkVault() && !player.hasPermission("redprotect.eco.bypass")) {
-            long reco = (long) region.getArea() * RedProtect.get().getConfigManager().ecoRoot().claim_cost_per_block.cost_per_block;
-
-            if (!RedProtect.get().getConfigManager().ecoRoot().claim_cost_per_block.y_is_free) {
-                reco = reco * Math.abs(region.getMaxY() - region.getMinY());
-            }
-
-            if (reco > 0) {
-                JesHook.intent(player.getUniqueId(), reco, true, "ADJUSTMENT", "claim", "region-delete-refund",
-                        "{\"area\":" + region.getArea() + ",\"costPerBlock\":" + RedProtect.get().getConfigManager().ecoRoot().claim_cost_per_block.cost_per_block + "}");
-                RedProtect.get().economy.depositPlayer(player, reco);
-                player.sendMessage(RedProtect.get().getLanguageManager().get("economy.region.deleted").replace("{price}", RedProtect.get().getConfigManager().ecoRoot().economy_symbol + reco + " " + RedProtect.get().getConfigManager().ecoRoot().economy_name));
-            }
         }
     }
 

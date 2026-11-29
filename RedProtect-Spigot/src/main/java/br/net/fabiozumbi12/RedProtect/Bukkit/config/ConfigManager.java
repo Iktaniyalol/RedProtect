@@ -280,7 +280,7 @@ public class ConfigManager extends CoreConfigManager {
             root.config_version = 6.8D;
 
             if (!root.flags.containsKey("smart-door")) {
-                root.flags.put("smart-door", true);
+                root.flags.put("smart-door", false);
             }
             if (!root.flags.containsKey("allow-potions")) {
                 root.flags.put("allow-potions", true);

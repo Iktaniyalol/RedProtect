@@ -27,6 +27,7 @@
 package br.net.fabiozumbi12.RedProtect.Bukkit.config;
 
 import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
+import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.CommandHandlers;
 import br.net.fabiozumbi12.RedProtect.Core.config.LangCore;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.Replacer;
@@ -37,6 +38,8 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 
 import static br.net.fabiozumbi12.RedProtect.Bukkit.commands.CommandHandlers.getCmd;
 import static br.net.fabiozumbi12.RedProtect.Bukkit.commands.CommandHandlers.getCmdAlias;
@@ -92,7 +95,29 @@ public class LangManager extends LangCore {
         sendMessage(sender, key, new Replacer[0]);
     }
 
+    private final Map<String, Map<String, Long>> lastDeny = new HashMap<>();
+
     public void sendMessage(CommandSender sender, String key, Replacer[] replaces) {
+        if (sender instanceof Player && key.contains("cant")) {
+            Player pl = (Player) sender;
+            Region r = RedProtect.get().getRegionManager().getTopRegion(pl.getLocation());
+            if (r != null && r.getFlagBool("silent")) {
+                return;
+            }
+            long cd = RedProtect.get().getConfigManager().configRoot().deny_message_cooldown;
+            if (cd > 0) {
+                long now = System.currentTimeMillis();
+                Map<String, Long> seen = lastDeny.computeIfAbsent(pl.getName(), k -> new HashMap<>());
+                Long last = seen.get(key);
+                if (last != null && now - last < cd * 1000L) {
+                    return;
+                }
+                if (seen.size() > 200) {
+                    seen.clear();
+                }
+                seen.put(key, now);
+            }
+        }
         if (sender instanceof Player && delayedMessage.containsKey(sender.getName()) && delayedMessage.get(sender.getName()).equals(key)) {
             return;
         }
