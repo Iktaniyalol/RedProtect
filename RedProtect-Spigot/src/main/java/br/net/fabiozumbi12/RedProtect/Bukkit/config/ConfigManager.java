@@ -171,6 +171,7 @@ public class ConfigManager extends CoreConfigManager {
                 guiCfgRoot = guiCfgLoader.load(ConfigurationOptions.defaults().setShouldCopyDefaults(true).setHeader(headerGui));
             }
             this.guiRoot = guiCfgRoot.getValue(of(FlagGuiCategory.class), new FlagGuiCategory());
+            this.guiRoot.gui_flags.keySet().removeAll(CoreConfigManager.GUI_HIDDEN_FLAGS);
 
             // Import old gui translations
             if (guiCfgRoot.getNode("gui-strings").getValue() != null) {

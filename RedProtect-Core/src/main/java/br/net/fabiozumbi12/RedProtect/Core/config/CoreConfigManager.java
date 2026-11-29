@@ -99,7 +99,20 @@ public class CoreConfigManager {
             "spawn-monsters",
             "can-move",
             "can-collide",
-            "push-and-pull"));
+            "push-and-pull",
+            "leaves-decay",
+            "gravity",
+            "flow",
+            "iceform-world",
+            "can-grow"));
+    public static final List<String> GUI_HIDDEN_FLAGS = new ArrayList<>(Arrays.asList(
+            "leaves-decay",
+            "gravity",
+            "flow",
+            "iceform-world",
+            "can-grow",
+            "spawn-animals",
+            "spawn-monsters"));
     public final HashMap<String, String> backupGuiName = new HashMap<>();
     public final HashMap<String, String> backupGuiDescription = new HashMap<>();
     protected final String headerCfg = """
@@ -280,6 +293,7 @@ public class CoreConfigManager {
 
     public void saveGui() {
         try {
+            guiRoot.gui_flags.keySet().removeAll(GUI_HIDDEN_FLAGS);
             guiCfgRoot.setValue(of(FlagGuiCategory.class), guiRoot);
             guiCfgLoader.save(guiCfgRoot);
         } catch (IOException | ObjectMappingException e) {
