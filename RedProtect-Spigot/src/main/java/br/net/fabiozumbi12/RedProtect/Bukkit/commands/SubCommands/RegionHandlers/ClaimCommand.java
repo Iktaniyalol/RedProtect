@@ -70,7 +70,7 @@ public class ClaimCommand implements SubCommand {
                 RegionBuilder rb2 = new DefineRegionBuilder(player, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player), name, new PlayerRegion(player.getUniqueId().toString(), player.getName()), new HashSet<>(), false);
                 if (rb2.ready()) {
                     Region r2 = rb2.build();
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created") + " " + r2.getName() + ".");
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
                     RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
                     RedProtect.get().firstLocationSelections.remove(player);
@@ -92,7 +92,7 @@ public class ClaimCommand implements SubCommand {
                 RegionBuilder rb2 = new DefineRegionBuilder(player, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player), name, new PlayerRegion(player.getUniqueId().toString(), player.getName()), new HashSet<>(), false);
                 if (rb2.ready()) {
                     Region r2 = rb2.build();
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created") + " " + r2.getName() + ".");
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
                     RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
                     RedProtect.get().firstLocationSelections.remove(player);
@@ -116,7 +116,7 @@ public class ClaimCommand implements SubCommand {
                 RegionBuilder rb2 = new DefineRegionBuilder(player, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player), name, new PlayerRegion(player.getUniqueId().toString(), player.getName()), addedAdmins, false);
                 if (rb2.ready()) {
                     Region r2 = rb2.build();
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created") + " " + r2.getName() + ".");
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
                     RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
                     RedProtect.get().firstLocationSelections.remove(player);

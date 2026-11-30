@@ -232,9 +232,9 @@ public class WEHook {
 
                 if (sender != null) {
                     if (wRegWorld.regenerate(wReg, eSession)) {
-                        RedProtect.get().getLanguageManager().sendMessage(sender, "[" + delayCount + "]" + " &aRegion " + region.getID().split("@")[0] + " regenerated with success!");
+                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.regen.success").replace("{region}", region.getID().split("@")[0]).replace("{delay}", String.valueOf(delayCount)));
                     } else {
-                        RedProtect.get().getLanguageManager().sendMessage(sender, "[" + delayCount + "]" + " &cTheres an error when regen the region " + region.getID().split("@")[0] + "!");
+                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.regen.error").replace("{region}", region.getID().split("@")[0]).replace("{delay}", String.valueOf(delayCount)));
                     }
                 } else {
                     if (wRegWorld.regenerate(wReg, eSession)) {

@@ -31,7 +31,6 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.SubCommand;
 import br.net.fabiozumbi12.RedProtect.Bukkit.hooks.WEHook;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -81,7 +80,7 @@ public class RegenCommand implements SubCommand {
         if (args.length == 1) {
             if (args[0].equalsIgnoreCase("stop")) {
                 RedProtect.get().getUtil().stopRegen = true;
-                RedProtect.get().getLanguageManager().sendMessage(sender, "&aRegen will stop now. To continue reload the plugin!");
+                RedProtect.get().getLanguageManager().sendMessage(sender, "cmdmanager.regen.stop");
                 return true;
             }
         }
@@ -94,7 +93,7 @@ public class RegenCommand implements SubCommand {
             }
             Region r = RedProtect.get().getRegionManager().getRegion(args[0], w.getName());
             if (r == null) {
-                sender.sendMessage(RedProtect.get().getLanguageManager().get("correct.usage") + " " + ChatColor.YELLOW + "Invalid region: " + args[0]);
+                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage.invalid-region").replace("{region}", args[0]));
                 return true;
             }
 

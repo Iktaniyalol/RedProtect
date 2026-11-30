@@ -49,11 +49,8 @@ public class RPSchematics {
         Region region = WEHook.pasteWithWE(p, file);
         if (region == null) return;
 
-        p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
         RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.startdone");
-        p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
         RedProtect.get().getLanguageManager().sendMessage(p, "cmdmanager.region.firstwarning");
-        p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
 
 
         RedProtect.get().logger.addLog("(World " + region.getWorld() + ") Player " + p.getName() + " CREATED(SCHEMATIC) region " + region.getName());

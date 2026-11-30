@@ -38,6 +38,7 @@ import org.bukkit.block.Sign;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.Openable;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.entity.LingeringPotionSplashEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.world.PortalCreateEvent;
@@ -139,6 +140,17 @@ public class VersionHelperLatest implements VersionHelper {
                 .findAny();
         if (optional.isPresent()) {
             world.spawnParticle(optional.get(), x, y, z, 1, 0, 0, 0, 0);
+            return true;
+        } else return false;
+    }
+
+    @Override
+    public boolean spawnParticle(Player player, String particle, double x, double y, double z) {
+        Optional<Particle> optional = Arrays.stream(Particle.values())
+                .filter((it) -> it.name().equalsIgnoreCase(particle))
+                .findAny();
+        if (optional.isPresent()) {
+            player.spawnParticle(optional.get(), x, y, z, 1, 0, 0, 0, 0);
             return true;
         } else return false;
     }

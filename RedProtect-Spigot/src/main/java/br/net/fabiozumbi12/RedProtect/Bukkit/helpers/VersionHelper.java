@@ -31,6 +31,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.world.PortalCreateEvent;
@@ -61,4 +62,6 @@ public interface VersionHelper extends Listener {
     boolean existParticle(String particle);
 
     boolean spawnParticle(World world, String particle, double x, double y, double z);
+
+    boolean spawnParticle(Player player, String particle, double x, double y, double z);
 }

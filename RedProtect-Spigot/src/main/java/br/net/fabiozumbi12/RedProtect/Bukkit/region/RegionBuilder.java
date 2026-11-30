@@ -29,6 +29,7 @@ package br.net.fabiozumbi12.RedProtect.Bukkit.region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.block.Sign;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.SignChangeEvent;
@@ -60,6 +61,6 @@ public abstract class RegionBuilder {
     }
 
     protected void setError(Player p, String error) {
-        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.error") + "(" + error + ")");
+        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.error").replace("{reason}", error));
     }
 }

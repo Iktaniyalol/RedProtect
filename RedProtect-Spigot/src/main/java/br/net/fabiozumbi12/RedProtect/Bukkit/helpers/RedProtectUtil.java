@@ -40,11 +40,15 @@ import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.Color;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.command.CommandException;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -894,6 +898,10 @@ public class RedProtectUtil extends CoreUtil {
             }
         }
 
+        if (isBedrock(p) && showTextBorder(p, locations)) {
+            return;
+        }
+
         String particleName = RedProtect.get().getConfigManager().configRoot().region_settings.border.particle;
         if (!plugin.getVersionHelper().existParticle(particleName)) {
             particleName = "FLAME";
@@ -901,7 +909,7 @@ public class RedProtectUtil extends CoreUtil {
 
         final String finalParticleName = particleName;
         int task = Bukkit.getScheduler().scheduleSyncRepeatingTask(RedProtect.get(), () ->
-                locations.forEach(l -> plugin.getVersionHelper().spawnParticle(w, finalParticleName, l.getX() + 0.500, l.getY(), l.getZ() + 0.500)), 10, 10);
+                locations.forEach(l -> plugin.getVersionHelper().spawnParticle(p, finalParticleName, l.getX() + 0.500, l.getY(), l.getZ() + 0.500)), 10, 10);
         borderPlayers.put(player, task);
 
         Bukkit.getScheduler().runTaskLater(RedProtect.get(), () -> {
@@ -911,6 +919,87 @@ public class RedProtectUtil extends CoreUtil {
                 borderPlayers.remove(player);
             }
         }, RedProtect.get().getConfigManager().configRoot().region_settings.border.time_showing * 20L);
+    }
+
+    private final HashMap<String, List<Entity>> borderTexts = new HashMap<>();
+
+    private boolean showTextBorder(Player p, Set<Location> locations) {
+        try {
+            removeTextBorder(p);
+            if (locations.isEmpty() || locations.size() > 1500) {
+                return false;
+            }
+            World w = p.getWorld();
+            int yBottom = Integer.MAX_VALUE;
+            int yTop = Integer.MIN_VALUE;
+            for (Location l : locations) {
+                int y = l.getBlockY();
+                if (y < yBottom) {
+                    yBottom = y;
+                }
+                if (y > yTop) {
+                    yTop = y;
+                }
+            }
+            Set<Integer> levels = new HashSet<>();
+            levels.add(yBottom);
+            levels.add(yTop);
+            if (yTop - yBottom >= 2) {
+                levels.add((yBottom + yTop) / 2);
+            }
+            List<Entity> spawned = new ArrayList<>();
+            for (Location l : locations) {
+                if (!levels.contains(l.getBlockY())) {
+                    continue;
+                }
+                boolean edge = l.getBlockY() == yBottom || l.getBlockY() == yTop;
+                String mark = edge ? "\u00a7d\u2588" : "\u00a7d\u258c";
+                TextDisplay d = w.spawn(new Location(w, l.getX() + 0.5, l.getY(), l.getZ() + 0.5), TextDisplay.class);
+                d.setText(mark);
+                d.setBillboard(Display.Billboard.CENTER);
+                d.setDefaultBackground(false);
+                d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                d.setSeeThrough(false);
+                d.setShadowed(false);
+                d.setPersistent(false);
+                spawned.add(d);
+            }
+            for (Player other : w.getPlayers()) {
+                if (!other.equals(p)) {
+                    for (Entity e : spawned) {
+                        other.hideEntity(RedProtect.get(), e);
+                    }
+                }
+            }
+            borderTexts.put(p.getName(), spawned);
+            Bukkit.getScheduler().runTaskLater(RedProtect.get(), () -> removeTextBorder(p),
+                    RedProtect.get().getConfigManager().configRoot().region_settings.border.time_showing * 20L);
+            return true;
+        } catch (Throwable t) {
+            RedProtect.get().logger.warning("Text border failed for " + p.getName() + ": " + t);
+            return false;
+        }
+    }
+
+    private void removeTextBorder(Player p) {
+        List<Entity> old = borderTexts.remove(p.getName());
+        if (old == null) {
+            return;
+        }
+        for (Entity e : old) {
+            if (e.isValid()) {
+                e.remove();
+            }
+        }
+    }
+
+    public boolean isBedrock(Player p) {
+        try {
+            Object api = Class.forName("org.geysermc.geyser.api.GeyserApi").getMethod("api").invoke(null);
+            return (Boolean) api.getClass().getMethod("isBedrockPlayer", UUID.class).invoke(api, p.getUniqueId());
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     public int convertFromGP() {

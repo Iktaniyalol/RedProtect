@@ -34,7 +34,6 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.guis.ChestFlagGui;
 import br.net.fabiozumbi12.RedProtect.Bukkit.guis.FlagGui;
 import br.net.fabiozumbi12.RedProtect.Core.config.CoreConfigManager;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -53,27 +52,26 @@ public class FlagCommand implements SubCommand {
             if (Bukkit.getWorld(args[2]) != null) {
                 Region r = RedProtect.get().getRegionManager().getRegion(args[1], Bukkit.getWorld(args[2]).getName());
                 if (r != null) {
-                    sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------[" + RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.values") + "]------------");
+                    sender.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.values"));
                     sender.sendMessage(r.getFlagInfo());
-                    sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
                 } else {
-                    RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage") + " " + ChatColor.YELLOW + "Invalid region: " + args[1]);
+                    RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[1]));
                 }
             } else {
-                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage") + " " + ChatColor.YELLOW + "Invalid World: " + args[2]);
+                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.region.invalidworld.named").replace("{world}", args[2]));
             }
             return true;
         } else if (args.length == 4 && (sender instanceof ConsoleCommandSender || RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag"))) {
             World w = RedProtect.get().getServer().getWorld(args[3]);
             if (w == null) {
-                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage") + ChatColor.YELLOW + " rp " + CommandHandlers.getCmd("flag") + " <regionName> <flag> <value> <database>");
+                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.usage").replace("{cmd}", "/rp " + CommandHandlers.getCmd("flag")));
                 return true;
             }
             Region r = RedProtect.get().getRegionManager().getRegion(args[0], w.getName());
             if (r != null && (RedProtect.get().getConfigManager().getDefFlags().contains(args[1]) || CoreConfigManager.ADMIN_FLAGS.contains(args[1]))) {
                 Object objflag = RedProtect.get().getUtil().parseObject(args[2]);
                 r.setFlag(sender, args[1], objflag);
-                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", "'" + args[1] + "'") + " " + r.getFlagString(args[1]));
+                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", args[1]).replace("{value}", r.getFlagString(args[1])));
                 RedProtect.get().logger.addLog("Console changed flag " + args[1] + " to " + r.getFlagString(args[1]));
                 return true;
             }

@@ -215,7 +215,7 @@ public class Region extends CoreRegion {
                     String[] lines = s.getLines();
                     if (lines[0].equalsIgnoreCase("[flag]")) {
                         if (lines[1].equalsIgnoreCase(fname) && this.name.equalsIgnoreCase(ChatColor.stripColor(lines[2]))) {
-                            s.setLine(3, RedProtect.get().getLanguageManager().get("region.value") + " " + ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().translBool(getFlagString(fname))));
+                            s.setLine(3, ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().get("region.value").replace("{value}", RedProtect.get().getLanguageManager().translBool(getFlagString(fname)))));
                             s.update();
                             RedProtect.get().getConfigManager().putSign(this.getID(), loc);
                         }
@@ -354,12 +354,13 @@ public class Region extends CoreRegion {
         final StringBuilder adminStringBuilder = new StringBuilder();
         final StringBuilder memberStringBuilder = new StringBuilder();
         final StringBuilder today = new StringBuilder();
-        String leaderString = "None";
-        String adminString = "None";
-        String memberString = "None";
+        String noneText = RedProtect.get().getLanguageManager().get("region.none");
+        String leaderString = noneText;
+        String adminString = noneText;
+        String memberString = noneText;
 
         String wMsgTemp;
-        String IsTops = ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().translBool(isOnTop()));
+        String IsTops = RedProtect.get().getLanguageManager().get(isOnTop() ? "region.info.top.yes" : "region.info.top.no");
         String wName = this.world;
         String colorChar = "";
         String dynmapInfo = "";
@@ -423,18 +424,29 @@ public class Region extends CoreRegion {
         String canPurge = ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().translBool(canPurge()));
         String purgeString = "";
         if (purgeEnabled) {
-            purgeString = ChatColor.AQUA + " | " + RedProtect.get().getLanguageManager().get("region.purge") + " " + canPurge;
+            purgeString = RedProtect.get().getLanguageManager().get("region.purge.segment").replace("{value}", canPurge);
         }
 
-        return RedProtect.get().getLanguageManager().get("region.name") + " " + colorChar + this.name + RedProtect.get().getLanguageManager().get("general.color") + " | " + RedProtect.get().getLanguageManager().get("region.priority") + " " + this.prior + "\n" +
-                RedProtect.get().getLanguageManager().get("region.priority.top") + " " + IsTops + RedProtect.get().getLanguageManager().get("general.color") + " | " + RedProtect.get().getLanguageManager().get("region.lastvalue") + " " + EconomyManager.getFormatted(this.value) + "\n" +
-                RedProtect.get().getLanguageManager().get("region.world") + " " + colorChar + wName + RedProtect.get().getLanguageManager().get("general.color") + " | " + RedProtect.get().getLanguageManager().get("region.center") + " " + this.getCenterX() + ", " + this.getCenterZ() + "\n" +
-                RedProtect.get().getLanguageManager().get("region.ysize") + " " + this.minY + " - " + this.maxY + RedProtect.get().getLanguageManager().get("general.color") + " | " + RedProtect.get().getLanguageManager().get("region.area") + " " + this.getArea() + "\n" +
-                RedProtect.get().getLanguageManager().get("region.leaders") + " " + leaderString + "\n" +
-                RedProtect.get().getLanguageManager().get("region.admins") + " " + adminString + RedProtect.get().getLanguageManager().get("general.color") + " | " + RedProtect.get().getLanguageManager().get("region.members") + " " + memberString + "\n" +
-                RedProtect.get().getLanguageManager().get("region.date") + " " + today + purgeString + "\n" +
-                dynmapInfo +
-                RedProtect.get().getLanguageManager().get("region.welcome.msg") + " " + (wMsgTemp.equals("hide ") ? RedProtect.get().getLanguageManager().get("region.hiding") : ChatColor.translateAlternateColorCodes('&', wMsgTemp));
+        return RedProtect.get().getLanguageManager().get("region.info")
+                .replace("{name}", colorChar + this.name)
+                .replace("{prior}", String.valueOf(this.prior))
+                .replace("{top}", IsTops)
+                .replace("{value}", EconomyManager.getFormatted(this.value))
+                .replace("{world}", colorChar + wName)
+                .replace("{minx}", String.valueOf(this.minMbrX))
+                .replace("{maxx}", String.valueOf(this.maxMbrX))
+                .replace("{minz}", String.valueOf(this.minMbrZ))
+                .replace("{maxz}", String.valueOf(this.maxMbrZ))
+                .replace("{miny}", String.valueOf(this.minY))
+                .replace("{maxy}", String.valueOf(this.maxY))
+                .replace("{area}", String.valueOf(this.getArea()))
+                .replace("{leaders}", leaderString)
+                .replace("{admins}", adminString)
+                .replace("{members}", memberString)
+                .replace("{date}", today.toString())
+                .replace("{purge}", purgeString)
+                .replace("{dynmap}", dynmapInfo)
+                .replace("{welcome}", wMsgTemp.equals("hide ") ? RedProtect.get().getLanguageManager().get("region.hiding") : ChatColor.translateAlternateColorCodes('&', wMsgTemp));
     }
 
     public void clearLeaders() {
@@ -1386,7 +1398,7 @@ public class Region extends CoreRegion {
         for (PlayerRegion leader : this.leaders) {
             leaderList.append(", ").append(leader.getPlayerName());
         }
-        return "[" + leaderList.delete(0, 2) + "]";
+        return leaderList.delete(0, 2).toString();
     }
 
     public String getMembersDesc() {

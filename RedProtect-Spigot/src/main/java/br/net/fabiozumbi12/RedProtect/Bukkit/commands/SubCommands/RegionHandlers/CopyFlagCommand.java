@@ -55,17 +55,17 @@ public class CopyFlagCommand implements SubCommand {
             Region from = RedProtect.get().getRegionManager().getRegion(args[0], w.getName());
             Region to = RedProtect.get().getRegionManager().getRegion(args[1], w.getName());
             if (from == null || !from.isLeader(player)) {
-                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[0]);
+                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[0]));
                 return true;
             }
             if (to == null || !to.isLeader(player)) {
-                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[1]);
+                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[1]));
                 return true;
             }
             for (Map.Entry<String, Object> key : from.getFlags().entrySet()) {
                 to.setFlag(sender, key.getKey(), key.getValue());
             }
-            RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.copied") + args[0] + " > " + args[1]);
+            RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.copied").replace("{from}", args[0]).replace("{to}", args[1]));
             RedProtect.get().logger.addLog("Player " + player.getName() + " Copied FLAGS from " + args[0] + " to " + args[1]);
             return true;
         }

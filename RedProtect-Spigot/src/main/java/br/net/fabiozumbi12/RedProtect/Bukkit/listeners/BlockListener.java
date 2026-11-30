@@ -226,7 +226,7 @@ public class BlockListener implements Listener {
                     if (signr.isAdmin(p) || signr.isLeader(p) || RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.flag.admin." + flag)) {
                         e.setLine(1, flag);
                         e.setLine(2, ChatColor.DARK_AQUA + "" + ChatColor.BOLD + signr.getName());
-                        e.setLine(3, ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().get("region.value") + " " + RedProtect.get().getLanguageManager().translBool(signr.getFlagString(flag))));
+                        e.setLine(3, ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().get("region.value").replace("{value}", RedProtect.get().getLanguageManager().translBool(signr.getFlagString(flag)))));
                         RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.sign.placed");
                         RedProtect.get().getConfigManager().putSign(signr.getID(), b.getLocation());
                         return;
@@ -242,7 +242,7 @@ public class BlockListener implements Listener {
 
     private void setErrorSign(SignChangeEvent e, Player p, String error) {
         e.setLine(0, RedProtect.get().getLanguageManager().get("regionbuilder.signerror"));
-        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.signerror") + ": " + error);
+        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.error").replace("{reason}", error));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

@@ -56,7 +56,9 @@ public class WandCommand implements SubCommand {
             Inventory inv = player.getInventory();
             Material mat = Material.getMaterial(RedProtect.get().getConfigManager().configRoot().wands.adminWandID);
             ItemStack item = new ItemStack(mat);
-            if (!inv.contains(mat) && inv.firstEmpty() != -1) {
+            if (inv.contains(mat)) {
+                RedProtect.get().getLanguageManager().sendMessage(player, "cmdmanager.wand.already");
+            } else if (inv.firstEmpty() != -1) {
                 inv.addItem(item);
                 RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.wand.given").replace("{item}", item.getType().name()));
             } else {

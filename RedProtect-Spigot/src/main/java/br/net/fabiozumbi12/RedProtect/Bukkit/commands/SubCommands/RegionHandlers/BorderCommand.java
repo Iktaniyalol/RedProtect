@@ -30,6 +30,7 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.CommandHandlers;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.SubCommand;
+import br.net.fabiozumbi12.RedProtect.Core.helpers.Replacer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -51,7 +52,15 @@ public class BorderCommand implements SubCommand {
         if (args.length == 0) {
             Region r = RedProtect.get().getRegionManager().getTopRegion(player.getLocation());
             if (r != null) {
-                RedProtect.get().getUtil().addBorder(player, r);
+                if (r.isLeader(player) || r.isAdmin(player) || r.isMember(player) || player.hasPermission("redprotect.admin.bypass")) {
+                    RedProtect.get().getUtil().addBorder(player, r);
+                    RedProtect.get().getLanguageManager().sendMessage(player, "cmdmanager.region.border.shown", new Replacer[]{
+                            new Replacer("{region}", r.getName()),
+                            new Replacer("{seconds}", String.valueOf(RedProtect.get().getConfigManager().configRoot().region_settings.border.time_showing))
+                    });
+                } else {
+                    RedProtect.get().getLanguageManager().sendMessage(player, "no.permission");
+                }
             } else {
                 RedProtect.get().getLanguageManager().sendMessage(player, "cmdmanager.region.todo.that");
             }

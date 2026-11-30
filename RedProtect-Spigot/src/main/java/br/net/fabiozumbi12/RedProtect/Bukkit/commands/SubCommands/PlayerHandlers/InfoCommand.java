@@ -31,7 +31,6 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.CommandHandlers;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.SubCommand;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -48,14 +47,12 @@ public class InfoCommand implements SubCommand {
             if (Bukkit.getWorld(args[1]) != null) {
                 Region r = RedProtect.get().getRegionManager().getRegion(args[0], Bukkit.getWorld(args[1]).getName());
                 if (r != null) {
-                    sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "-----------------------------------------");
                     sender.sendMessage(r.info());
-                    sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "-----------------------------------------");
                 } else {
-                    RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage") + " " + ChatColor.YELLOW + "Invalid region: " + args[0]);
+                    RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage.invalid-region").replace("{region}", args[0]));
                 }
             } else {
-                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage") + " " + ChatColor.YELLOW + "Invalid World: " + args[1]);
+                RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage.invalid-world").replace("{world}", args[1]));
             }
             return true;
         } else if (sender instanceof Player player) {

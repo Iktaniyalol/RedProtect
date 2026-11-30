@@ -75,7 +75,7 @@ public class ItemFlagGui implements Listener {
 
         if (!str.isEmpty()) {
             region.setFlag(event.getPlayer(), flag, str.substring(0, str.toString().length() - 1));
-            RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", "'" + flag + "'") + " " + region.getFlagString(flag));
+            RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.setvalue").replace("{flag}", flag).replace("{value}", region.getFlagString(flag)));
             RedProtect.get().logger.addLog("(World " + region.getWorld() + ") Player " + player.getName() + " SET FLAG " + flag + " of region " + region.getName() + " to " + region.getFlagString(flag));
         } else {
             region.removeFlag(flag);
@@ -125,7 +125,7 @@ public class ItemFlagGui implements Listener {
         //Register Listener
         RedProtect.get().getServer().getPluginManager().registerEvents(this, RedProtect.get());
 
-        Inventory inv = Bukkit.createInventory(player, 54, "Item flag GUI");
+        Inventory inv = Bukkit.createInventory(player, 54, RedProtect.get().getLanguageManager().get("gui.title.itemflag"));
         inv.setContents(this.guiItems);
         player.openInventory(inv);
     }

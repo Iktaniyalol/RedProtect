@@ -48,7 +48,7 @@ public class DefineRegionBuilder extends RegionBuilder {
 
     public DefineRegionBuilder(Player p, Location loc1, Location loc2, String regionName, PlayerRegion leader, Set<PlayerRegion> leaders, boolean admin) {
         if (!RedProtect.get().getConfigManager().isAllowedWorld(p)) {
-            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.region.worldnotallowed"));
+            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.worldnotallowed"));
             return;
         }
 
@@ -59,11 +59,11 @@ public class DefineRegionBuilder extends RegionBuilder {
                     loc1 = pos[0];
                     loc2 = pos[1];
                 } else {
-                    this.setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.selection.notset"));
+                    this.setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.notset"));
                     return;
                 }
             } else {
-                this.setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.selection.notset"));
+                this.setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.notset"));
                 return;
             }
         }
@@ -115,7 +115,7 @@ public class DefineRegionBuilder extends RegionBuilder {
         for (Region r : RedProtect.get().getRegionManager().getRegionsByWorld(p.getWorld().getName())) {
             if (r.getMaxMbrX() <= newRegion.getMaxMbrX() && r.getMaxY() <= newRegion.getMaxY() && r.getMaxMbrZ() <= newRegion.getMaxMbrZ() && r.getMinMbrX() >= newRegion.getMinMbrX() && r.getMinY() >= newRegion.getMinY() && r.getMinMbrZ() >= newRegion.getMinMbrZ()) {
                 if (!r.isLeader(p) && !p.hasPermission("redprotect.bypass")) {
-                    setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.region.overlapping").replace("{location}", "x: " + r.getCenterX() + ", z: " + r.getCenterZ()).replace("{player}", r.getLeadersDesc()));
+                    setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.overlapping").replace("{location}", "x: " + r.getCenterX() + ", z: " + r.getCenterZ()).replace("{player}", r.getLeadersDesc()));
                     return;
                 }
                 othersName.add(r.getName());
@@ -137,7 +137,7 @@ public class DefineRegionBuilder extends RegionBuilder {
 
             if (otherrg != null) {
                 if (!otherrg.isLeader(p) && !p.hasPermission("redprotect.bypass")) {
-                    setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.region.overlapping").replace("{location}", "x: " + otherrg.getCenterX() + ", z: " + otherrg.getCenterZ()).replace("{player}", otherrg.getLeadersDesc()));
+                    setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.overlapping").replace("{location}", "x: " + otherrg.getCenterX() + ", z: " + otherrg.getCenterZ()).replace("{player}", otherrg.getLeadersDesc()));
                     return;
                 }
                 othersName.add(otherrg.getName());
@@ -147,7 +147,7 @@ public class DefineRegionBuilder extends RegionBuilder {
         //check if same area
         otherrg = RedProtect.get().getRegionManager().getTopRegion(newRegion.getCenterLoc());
         if (otherrg != null && otherrg.get4Points(newRegion.getCenterY()).equals(newRegion.get4Points(newRegion.getCenterY()))) {
-            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.region.overlapping").replace("{location}", "x: " + otherrg.getCenterX() + ", z: " + otherrg.getCenterZ()).replace("{player}", otherrg.getLeadersDesc()));
+            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.overlapping").replace("{location}", "x: " + otherrg.getCenterX() + ", z: " + otherrg.getCenterZ()).replace("{player}", otherrg.getLeadersDesc()));
             return;
         }
 
@@ -157,7 +157,7 @@ public class DefineRegionBuilder extends RegionBuilder {
         int claimUsed = RedProtect.get().getRegionManager().getPlayerRegions(p.getUniqueId().toString(), p.getWorld().getName());
         boolean claimUnlimited = RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.limits.claim.unlimited");
         if (claimUsed >= claimLimit && claimLimit >= 0 && !claimUnlimited) {
-            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.claim.limit"));
+            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.claim.limit"));
             return;
         }
 
@@ -170,7 +170,7 @@ public class DefineRegionBuilder extends RegionBuilder {
             actualArea = totalArea + regionArea;
         }
         if (pLimit >= 0 && actualArea > pLimit && !areaUnlimited) {
-            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reach.limit"));
+            setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.reach.limit"));
             return;
         }
 
@@ -209,25 +209,21 @@ public class DefineRegionBuilder extends RegionBuilder {
 
         newRegion = event.getRegion();
 
-        p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
         if (!admin) {
-            p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.claim.left") + (claimUsed + 1) + RedProtect.get().getLanguageManager().get("general.color") + "/" + (claimUnlimited ? RedProtect.get().getLanguageManager().get("regionbuilder.area.unlimited") : claimLimit));
+            p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.claim.left") + (claimUsed + 1) + ChatColor.GRAY + "/" + ChatColor.YELLOW + (claimUnlimited ? RedProtect.get().getLanguageManager().get("regionbuilder.area.unlimited") : claimLimit));
             p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.area.used") + " " + regionArea + "\n" +
                     RedProtect.get().getLanguageManager().get("regionbuilder.area.left") + " " + (areaUnlimited ? RedProtect.get().getLanguageManager().get("regionbuilder.area.unlimited") : (pLimit - actualArea)));
         }
-        p.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.priority.set").replace("{region}", newRegion.getName()) + " " + newRegion.getPrior());
+        p.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.priority.set").replace("{region}", newRegion.getName()).replace("{value}", String.valueOf(newRegion.getPrior())));
         if (RedProtect.get().getConfigManager().ecoRoot().claim_cost_per_block.enable)
-            p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.block.cost") + reco);
-        p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
+            p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.block.cost").replace("{cost}", String.valueOf(reco)));
         if (!othersName.isEmpty()) {
             p.sendMessage(RedProtect.get().getLanguageManager().get("regionbuilder.overlapping"));
-            p.sendMessage(RedProtect.get().getLanguageManager().get("region.regions") + " " + othersName);
-            p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
+            p.sendMessage(RedProtect.get().getLanguageManager().get("region.regions").replace("{regions}", othersName.toString()));
         }
 
         if (RedProtect.get().getRegionManager().getRegions(p.getUniqueId().toString(), p.getWorld().getName()).isEmpty()) {
             p.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.firstwarning"));
-            p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "------------------------------------");
         }
 
         this.r = newRegion;

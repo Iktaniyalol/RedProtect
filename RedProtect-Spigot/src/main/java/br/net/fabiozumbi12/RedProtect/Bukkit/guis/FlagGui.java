@@ -33,7 +33,6 @@ import br.net.fabiozumbi12.RedProtect.Core.helpers.LogLevel;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.Replacer;
 import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -138,7 +137,7 @@ public class FlagGui implements Listener {
                     this.guiItems[i].setItemMeta(guiMeta);
                 }
             } catch (Exception e) {
-                this.player.sendMessage(ChatColor.RED + "Seems RedProtect have a wrong Item Gui or a problem on guiconfig for flag " + flag);
+                RedProtect.get().getLanguageManager().sendMessage(this.player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", flag)});
             }
         }
 
@@ -238,10 +237,10 @@ public class FlagGui implements Listener {
             ClanPlayer cp = RedProtect.get().hooks.clanManager.getClanPlayer(this.player);
             if (this.region.getFlagString(flag).isEmpty()) {
                 if (this.region.setFlag(this.player, flag, cp.getTag())) {
-                    RedProtect.get().getLanguageManager().sendMessage(this.player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.setclan").replace("{clan}", "'" + cp.getClan().getColorTag() + "'"));
+                    RedProtect.get().getLanguageManager().sendMessage(this.player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.setclan").replace("{clan}", cp.getClan().getColorTag()));
                 }
             } else {
-                RedProtect.get().getLanguageManager().sendMessage(this.player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.denyclan").replace("{clan}", "'" + this.region.getFlagString(flag) + "'"));
+                RedProtect.get().getLanguageManager().sendMessage(this.player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.denyclan").replace("{clan}", this.region.getFlagString(flag)));
             }
         } else {
             if ((flag.equalsIgnoreCase("spawn-animals") ||
@@ -270,11 +269,11 @@ public class FlagGui implements Listener {
             }
             if (flagValue instanceof Boolean) {
                 if (this.region.setFlag(this.player, flag, !this.region.getFlagBool(flag))) {
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", "'" + flag + "'") + " " + this.region.getFlagBool(flag));
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.setvalue").replace("{flag}", flag).replace("{value}", String.valueOf(this.region.getFlagBool(flag))));
                 }
             } else {
                 if (this.region.setFlag(this.player, flag, !this.region.getFlagBool(flag))) {
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", "'" + flag + "'") + " " + this.region.getFlagBool(flag));
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.setvalue").replace("{flag}", flag).replace("{value}", String.valueOf(this.region.getFlagBool(flag))));
                 }
             }
         }

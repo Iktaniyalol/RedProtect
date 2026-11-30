@@ -56,7 +56,7 @@ public class BlockLimitCommand implements SubCommand {
 
             int currentUsed = RedProtect.get().getRegionManager().getTotalRegionSize(offp.getUniqueId().toString(), offp.getWorld().getName());
             ChatColor color = currentUsed >= limit ? ChatColor.RED : ChatColor.GOLD;
-            RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.yourarea") + color + currentUsed + RedProtect.get().getLanguageManager().get("general.color") + "/" + color + limit + RedProtect.get().getLanguageManager().get("general.color"));
+            RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.yourarea.used").replace("{used}", color + Integer.toString(currentUsed)).replace("{limit}", color + Integer.toString(limit)));
             return true;
         } else if (sender instanceof Player player) {
 
@@ -70,7 +70,7 @@ public class BlockLimitCommand implements SubCommand {
 
                 int currentUsed = RedProtect.get().getRegionManager().getTotalRegionSize(uuid, player.getWorld().getName());
                 ChatColor color = currentUsed >= limit ? ChatColor.RED : ChatColor.GOLD;
-                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.yourarea") + color + currentUsed + RedProtect.get().getLanguageManager().get("general.color") + "/" + color + limit + RedProtect.get().getLanguageManager().get("general.color"));
+                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.yourarea.used").replace("{used}", color + Integer.toString(currentUsed)).replace("{limit}", color + Integer.toString(limit)));
                 return true;
             }
         }

@@ -181,7 +181,7 @@ public class PlayerListener implements Listener {
                         return;
                     }
                     RedProtect.get().secondLocationSelections.put(p, l);
-                    p.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.wand2") + RedProtect.get().getLanguageManager().get("general.color") + " (" + ChatColor.GOLD + l.getBlockX() + RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GOLD + l.getBlockY() + RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GOLD + l.getBlockZ() + RedProtect.get().getLanguageManager().get("general.color") + ").");
+                    p.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.wand2") + ChatColor.GRAY + " (" + ChatColor.YELLOW + l.getBlockX() + ChatColor.GRAY + ", " + ChatColor.YELLOW + l.getBlockY() + ChatColor.GRAY + ", " + ChatColor.YELLOW + l.getBlockZ() + ChatColor.GRAY + ")" + ChatColor.WHITE + ".");
                     event.setCancelled(true);
                 }
                 if (event.getAction().equals(Action.LEFT_CLICK_BLOCK) || event.getAction().equals(Action.LEFT_CLICK_AIR)) {
@@ -190,7 +190,7 @@ public class PlayerListener implements Listener {
                         return;
                     }
                     RedProtect.get().firstLocationSelections.put(p, l);
-                    p.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.wand1") + RedProtect.get().getLanguageManager().get("general.color") + " (" + ChatColor.GOLD + l.getBlockX() + RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GOLD + l.getBlockY() + RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GOLD + l.getBlockZ() + RedProtect.get().getLanguageManager().get("general.color") + ").");
+                    p.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.wand1") + ChatColor.GRAY + " (" + ChatColor.YELLOW + l.getBlockX() + ChatColor.GRAY + ", " + ChatColor.YELLOW + l.getBlockY() + ChatColor.GRAY + ", " + ChatColor.YELLOW + l.getBlockZ() + ChatColor.GRAY + ")" + ChatColor.WHITE + ".");
                     event.setCancelled(true);
                 }
 
@@ -200,7 +200,7 @@ public class PlayerListener implements Listener {
                     Location loc2 = RedProtect.get().secondLocationSelections.get(p);
 
                     Region reference = new Region("", loc1, loc2, p.getWorld().getName());
-                    RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.region.distance") + reference.getArea());
+                    RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.region.distance").replace("{area}", String.valueOf(reference.getArea())));
 
                     if (RedProtect.get().hooks.checkWe() && RedProtect.get().getConfigManager().configRoot().hooks.useWECUI) {
                         WEHook.setSelectionRP(p, loc1, loc2);
@@ -220,9 +220,8 @@ public class PlayerListener implements Listener {
                 if (r == null) {
                     RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.noregion.atblock");
                 } else if (RedProtect.get().getPermissionHandler().hasRegionPermMember(p, "infowand", r)) {
-                    p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "--------------- [" + ChatColor.GOLD + r.getName() + RedProtect.get().getLanguageManager().get("general.color") + "] ---------------");
+                    p.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.infowand.header").replace("{region}", r.getName()));
                     p.sendMessage(r.info());
-                    p.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "-----------------------------------------");
                 } else {
                     p.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.region.entered").replace("{region}", r.getName()).replace("{leaders}", r.getLeadersDesc()));
                 }
@@ -470,9 +469,9 @@ public class PlayerListener implements Listener {
 
     private void changeFlag(Region r, String flag, Player p, Sign s) {
         if (r.setFlag(p, flag, !r.getFlagBool(flag))) {
-            RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", "'" + flag + "'") + " " + r.getFlagBool(flag));
+            RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.region.flag.set").replace("{flag}", "'" + flag + "'").replace("{value}", String.valueOf(r.getFlagBool(flag))));
             RedProtect.get().logger.addLog("(World " + r.getWorld() + ") Player " + p.getName() + " SET FLAG " + flag + " of region " + r.getName() + " to " + RedProtect.get().getLanguageManager().translBool(r.getFlagString(flag)));
-            s.setLine(3, ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().get("region.value") + " " + RedProtect.get().getLanguageManager().translBool(r.getFlagString(flag))));
+            s.setLine(3, ChatColor.translateAlternateColorCodes('&', RedProtect.get().getLanguageManager().get("region.value").replace("{value}", RedProtect.get().getLanguageManager().translBool(r.getFlagString(flag)))));
             s.update();
             if (!RedProtect.get().getConfigManager().getSigns(r.getID()).contains(s.getLocation())) {
                 RedProtect.get().getConfigManager().putSign(r.getID(), s.getLocation());

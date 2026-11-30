@@ -61,7 +61,7 @@ public class RedefineCommand implements SubCommand {
         } else if (args.length == 1) {
             oldRect = RedProtect.get().getRegionManager().getRegion(args[0], player.getWorld().getName());
             if (oldRect == null) {
-                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[0]);
+                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[0]));
                 return true;
             }
         } else {
@@ -82,7 +82,7 @@ public class RedefineCommand implements SubCommand {
             RedefineRegionBuilder rb = new RedefineRegionBuilder(player, oldRegion, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player));
             if (rb.ready()) {
                 Region r2 = rb.build();
-                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.redefined") + " " + r2.getName() + ".");
+                RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.redefined").replace("{region}", r2.getName()));
                 RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
                 RedProtect.get().firstLocationSelections.remove(player);

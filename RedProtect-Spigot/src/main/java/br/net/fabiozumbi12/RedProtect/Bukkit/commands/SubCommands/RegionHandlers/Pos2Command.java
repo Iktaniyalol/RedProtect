@@ -58,7 +58,7 @@ public class Pos2Command implements SubCommand {
         if (args.length == 0) {
             Location pl = player.getLocation();
             RedProtect.get().secondLocationSelections.put(player, pl);
-            player.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.wand2") + RedProtect.get().getLanguageManager().get("general.color") + " (" + ChatColor.GOLD + pl.getBlockX() + RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GOLD + pl.getBlockY() + RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GOLD + pl.getBlockZ() + RedProtect.get().getLanguageManager().get("general.color") + ").");
+            player.sendMessage(RedProtect.get().getLanguageManager().get("playerlistener.wand2") + ChatColor.GRAY + " (" + ChatColor.YELLOW + pl.getBlockX() + ChatColor.GRAY + ", " + ChatColor.YELLOW + pl.getBlockY() + ChatColor.GRAY + ", " + ChatColor.YELLOW + pl.getBlockZ() + ChatColor.GRAY + ")" + ChatColor.WHITE + ".");
 
             //show preview border
             if (RedProtect.get().firstLocationSelections.containsKey(player) && RedProtect.get().secondLocationSelections.containsKey(player)) {

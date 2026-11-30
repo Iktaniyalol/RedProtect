@@ -65,7 +65,7 @@ public class SetMaxYCommand implements SubCommand {
             case 2 -> {
                 r = RedProtect.get().getRegionManager().getRegion(args[1], player.getWorld().getName());
                 if (r == null) {
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[1]);
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[1]));
                     return true;
                 }
             }
@@ -77,7 +77,7 @@ public class SetMaxYCommand implements SubCommand {
                 }
                 r = RedProtect.get().getRegionManager().getRegion(args[1], Bukkit.getWorld(args[2]).getName());
                 if (r == null) {
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[1]);
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[1]));
                     return true;
                 }
             }

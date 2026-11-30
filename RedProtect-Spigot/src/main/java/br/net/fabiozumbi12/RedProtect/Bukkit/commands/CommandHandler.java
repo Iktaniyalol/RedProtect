@@ -91,7 +91,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
         registerCommand(getCmdKeys("kick"), new KickCommand());
         registerCommand(getCmdKeys("laccept"), new LAcceptCommand());
         registerCommand(getCmdKeys("ldeny"), new LDenyCommand());
-        registerCommand(getCmdKeys("near"), new NearCommand());
         registerCommand(getCmdKeys("regenall"), new RegenAllCommand());
         registerCommand(getCmdKeys("regen"), new RegenCommand());
         registerCommand(getCmdKeys("removeall"), new RemoveAllCommand());
@@ -362,22 +361,22 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                 if (args[0].equalsIgnoreCase("debug-item")) {
                     if (sender instanceof Player) {
                         ItemStack hand = ((Player) sender).getItemInHand();
-                        plugin.getLanguageManager().sendMessage(sender, "&aMaterial name: " + hand.getType().name());
+                        plugin.getLanguageManager().sendMessage(sender, plugin.getLanguageManager().get("cmdmanager.materialname").replace("{material}", hand.getType().name()));
                     } else {
-                        plugin.getLanguageManager().sendMessage(sender, "&cThis command can be used only by online players holding an item!");
+                        plugin.getLanguageManager().sendMessage(sender, "cmdmanager.command.playeronly");
                     }
                     return true;
                 }
 
                 if (args[0].equalsIgnoreCase("update")) {
                     if (plugin.getUpdater() == null) {
-                        plugin.getLanguageManager().sendMessage(sender, "&aPlugin updates is disabled on config.");
+                        plugin.getLanguageManager().sendMessage(sender, "cmdmanager.updates.disabled");
                         return true;
                     }
                     if (plugin.getUpdater().getUpdateAvailable() == SpigetUpdater.UpdateStatus.AVAILABLE)
                         plugin.getUpdater().downloadAndUpdateJar(sender);
                     else if (plugin.getUpdater().getUpdateAvailable() == SpigetUpdater.UpdateStatus.RESTART_NEEDED)
-                        plugin.getLanguageManager().sendMessage(sender, "&aPlugin updated. Restart server to complete the update.");
+                        plugin.getLanguageManager().sendMessage(sender, "cmdmanager.updates.restartneeded");
                     else
                         plugin.getUpdater().checkForUpdate(sender, false);
                     return true;
@@ -621,20 +620,19 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                         return true;
                     }
                     RedProtect.get().getUtil().stopRegen = true;
-                    RedProtect.get().getLanguageManager().sendMessage(sender, "&aRegen will stop now. To continue reload the plugin!");
+                    RedProtect.get().getLanguageManager().sendMessage(sender, "cmdmanager.regen.stop");
                     return true;
                 }
 
                 if (args[0].equalsIgnoreCase("setconfig") && args[1].equalsIgnoreCase("list")) {
-                    RedProtect.get().getLanguageManager().sendMessage(sender, ChatColor.AQUA + "=========== Config Sections: ===========");
+                    RedProtect.get().getLanguageManager().sendMessage(sender, "cmdmanager.setconfig.list.header");
                     for (String section : RedProtect.get().getConfig().getValues(false).keySet()) {
                         if (section.contains("debug-messages") ||
                                 section.contains("file-type") ||
                                 section.contains("language")) {
-                            sender.sendMessage(ChatColor.GOLD + section + " : " + ChatColor.GREEN + RedProtect.get().getConfig().get(section).toString());
+                            sender.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.setconfig.list.section").replace("{section}", section).replace("{value}", RedProtect.get().getConfig().get(section).toString()));
                         }
                     }
-                    sender.sendMessage(ChatColor.AQUA + "====================================");
                     return true;
                 }
 
@@ -715,7 +713,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                     }
                     Region r = RedProtect.get().getRegionManager().getRegion(args[1], w.getName());
                     if (r == null) {
-                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("correct.usage") + " " + ChatColor.YELLOW + "Invalid region: " + args[1]);
+                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[1]));
                         return true;
                     }
 
@@ -742,11 +740,11 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                                 RedProtect.get().getConfig().set(args[1], args[2]);
                             }
                         }
-                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.configset") + " " + from.toString() + " > " + args[2]);
+                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.configset").replace("{from}", from.toString()).replace("{to}", args[2]));
                         RedProtect.get().getConfigManager().save();
                         return true;
                     } else {
-                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.confignotset") + " " + args[1]);
+                        RedProtect.get().getLanguageManager().sendMessage(sender, RedProtect.get().getLanguageManager().get("cmdmanager.confignotset").replace("{config}", args[1]));
 
                     }
                     return true;
@@ -761,7 +759,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                     } catch (Exception ignored) {
                     }
                 }
-                sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "-------------------------------------------------");
                 int regionsPage = RedProtect.get().getConfigManager().configRoot().region_settings.region_list.region_per_page;
                 int total = 0;
                 int last = 0;
@@ -828,41 +825,35 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                             for (int i = min; i <= max; i++) {
                                 count = i;
                                 Region r = it.get(i);
-                                String rname = RedProtect.get().getLanguageManager().get("general.color") + ", " + ChatColor.GRAY + r.getName() + "(" + r.getArea() + ")";
-                                if (first) {
-                                    rname = rname.substring(3);
-                                    first = false;
-                                }
-                                if (count == max) {
-                                    rname = rname + RedProtect.get().getLanguageManager().get("general.color") + ".";
-                                }
-                                fancy.text(rname)
+                                String entry = RedProtect.get().getLanguageManager().get("cmdmanager.region.list.entry")
+                                        .replace("{name}", r.getName())
+                                        .replace("{world}", r.getWorld())
+                                        .replace("{area}", "" + r.getArea());
+                                fancy.text(entry)
                                         .hoverShowText(RedProtect.get().getLanguageManager().get("cmdmanager.list.hover").replace("{region}", r.getName()))
                                         .clickRunCmd("/rp " + CommandHandlers.getCmd("teleport") + " " + r.getName() + " " + r.getWorld())
                                         .next();
                                 lastLocal = count;
                             }
                             last += lastLocal + 1;
-                            sender.sendMessage("-----");
-                            sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + RedProtect.get().getLanguageManager().get("region.world").replace(":", "") + " " + colorChar + w.getName() + "[" + (min + 1) + "-" + (max + 1) + "/" + wregions.size() + "]" + ChatColor.RESET + ": ");
                             fancy.send(sender);
                         } else {
-                            StringBuilder worldregions = new StringBuilder();
                             for (int i = min; i <= max; i++) {
                                 count = i;
                                 Region r = it.get(i);
-                                worldregions.append(RedProtect.get().getLanguageManager().get("general.color")).append(", ").append(ChatColor.GRAY).append(r.getName()).append(r.getArea());
+                                String entry = RedProtect.get().getLanguageManager().get("cmdmanager.region.list.entry")
+                                        .replace("{name}", r.getName())
+                                        .replace("{world}", r.getWorld())
+                                        .replace("{area}", "" + r.getArea());
+                                sender.sendMessage(entry);
                                 lastLocal = count;
                             }
                             last += lastLocal + 1;
-                            sender.sendMessage("-----");
-                            sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + RedProtect.get().getLanguageManager().get("region.world").replace(":", "") + " " + colorChar + w.getName() + "[" + (min + 1) + "-" + (max + 1) + "/" + wregions.size() + "]" + ChatColor.RESET + ": ");
-                            sender.sendMessage(worldregions.substring(3) + RedProtect.get().getLanguageManager().get("general.color") + ".");
                         }
                         //-----------
                     }
                 }
-                sender.sendMessage(RedProtect.get().getLanguageManager().get("general.color") + "---------------- " + last + "/" + total + " -----------------");
+                sender.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.listpage.footer").replace("{last}", "" + last).replace("{total}", "" + total));
                 if (last < total) {
                     sender.sendMessage(RedProtect.get().getLanguageManager().get("cmdmanager.region.listpage.more").replace("{player}", "" + (Page + 1)));
                 } else {

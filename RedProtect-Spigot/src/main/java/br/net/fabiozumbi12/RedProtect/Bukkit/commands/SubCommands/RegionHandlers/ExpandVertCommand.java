@@ -64,7 +64,7 @@ public class ExpandVertCommand implements SubCommand {
             case 1 -> {
                 r = RedProtect.get().getRegionManager().getRegion(args[0], player.getWorld().getName());
                 if (r == null) {
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[0]);
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[0]));
                     return true;
                 }
             }
@@ -76,7 +76,7 @@ public class ExpandVertCommand implements SubCommand {
                 }
                 r = RedProtect.get().getRegionManager().getRegion(args[1], Bukkit.getWorld(args[1]).getName());
                 if (r == null) {
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist") + ": " + args[0]);
+                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.doesntexist.named").replace("{region}", args[0]));
                     return true;
                 }
             }
