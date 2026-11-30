@@ -31,6 +31,7 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.hooks.WEHook;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.CoreUtil;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.LogLevel;
+import br.net.fabiozumbi12.RedProtect.Core.helpers.Replacer;
 import br.net.fabiozumbi12.RedProtect.Core.region.PlayerRegion;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -1141,28 +1142,52 @@ public class RedProtectUtil extends CoreUtil {
     }
 
     public boolean canBuildNear(Player p, Location loc) {
-        if (RedProtect.get().getConfigManager().configRoot().region_settings.deny_build_near <= 0) {
-            return true;
+        if (hasForeignRegionNear(p, loc)) {
+            RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.cantbuild.nearrp", new Replacer[]{new Replacer("{distance}", "" + getBuildNearRadius())});
+            return false;
         }
-        int x = loc.getBlockX();
-        int y = loc.getBlockY();
-        int z = loc.getBlockZ();
+        return true;
+    }
+
+    public boolean canSelectNear(Player p, Location loc) {
+        Region r = RedProtect.get().getRegionManager().getTopRegion(loc);
+        if (r != null && !r.canBuild(p)) {
+            RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.wand.cantselect");
+            return false;
+        }
+        if (hasForeignRegionNear(p, loc)) {
+            RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.wand.cantselect.near", new Replacer[]{new Replacer("{distance}", "" + getBuildNearRadius())});
+            return false;
+        }
+        return true;
+    }
+
+    public int getBuildNearRadius() {
         int radius = RedProtect.get().getConfigManager().configRoot().region_settings.deny_build_near;
         if (radius > 4)
             radius = 4;
+        return radius;
+    }
+
+    public boolean hasForeignRegionNear(Player p, Location loc) {
+        int radius = getBuildNearRadius();
+        if (radius <= 0)
+            return false;
+        int x = loc.getBlockX();
+        int y = loc.getBlockY();
+        int z = loc.getBlockZ();
 
         for (int ix = x - radius; ix <= x + radius; ++ix) {
             for (int iy = y - radius; iy <= y + radius; ++iy) {
                 for (int iz = z - radius; iz <= z + radius; ++iz) {
                     Region reg = RedProtect.get().getRegionManager().getTopRegion(new Location(p.getWorld(), ix, iy, iz));
                     if (reg != null && !reg.canBuild(p)) {
-                        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("blocklistener.cantbuild.nearrp").replace("{distance}", "" + radius));
-                        return false;
+                        return true;
                     }
                 }
             }
         }
-        return true;
+        return false;
     }
 
     public int simuleTotalRegionSize(String player, Region r2) {

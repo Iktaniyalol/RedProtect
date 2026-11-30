@@ -176,7 +176,7 @@ public class PlayerListener implements Listener {
             if (itemInHand.getType().name().equalsIgnoreCase(RedProtect.get().getConfigManager().configRoot().wands.adminWandID) && (p.hasPermission("redprotect.command.admin.wand") || (claimmode.equalsIgnoreCase("WAND") || claimmode.equalsIgnoreCase("BOTH")))) {
 
                 if (event.getAction().equals(Action.RIGHT_CLICK_BLOCK) || event.getAction().equals(Action.RIGHT_CLICK_AIR)) {
-                    if (!RedProtect.get().getUtil().canBuildNear(p, l)) {
+                    if (!RedProtect.get().getUtil().canSelectNear(p, l)) {
                         event.setCancelled(true);
                         return;
                     }
@@ -185,7 +185,7 @@ public class PlayerListener implements Listener {
                     event.setCancelled(true);
                 }
                 if (event.getAction().equals(Action.LEFT_CLICK_BLOCK) || event.getAction().equals(Action.LEFT_CLICK_AIR)) {
-                    if (!RedProtect.get().getUtil().canBuildNear(p, l)) {
+                    if (!RedProtect.get().getUtil().canSelectNear(p, l)) {
                         event.setCancelled(true);
                         return;
                     }
