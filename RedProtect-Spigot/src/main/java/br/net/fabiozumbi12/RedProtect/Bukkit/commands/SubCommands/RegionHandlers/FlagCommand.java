@@ -99,6 +99,16 @@ public class FlagCommand implements SubCommand {
                     return true;
                 }
 
+                if (args[0].equalsIgnoreCase("gui-admin")) {
+                    if (RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag")) {
+                        FlagGui gui = new FlagGui(RedProtect.get().getUtil().getTitleName(r), player, r, false, RedProtect.get().getConfigManager().getGuiMaxSlot(), true);
+                        gui.open();
+                    } else {
+                        RedProtect.get().getLanguageManager().sendMessage(player, "no.permission");
+                    }
+                    return true;
+                }
+
                 if (args[0].equalsIgnoreCase("gui-edit")) {
                     if (RedProtect.get().getPermissionHandler().hasCommandPerm(player, "gui-edit")) {
                         FlagGui gui = new FlagGui(RedProtect.get().getLanguageManager().get("gui.editflag"), player, r, true, RedProtect.get().getConfigManager().getGuiMaxSlot());

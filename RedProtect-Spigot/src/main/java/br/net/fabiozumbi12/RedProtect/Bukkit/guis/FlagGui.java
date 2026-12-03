@@ -54,12 +54,15 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 import static org.bukkit.ChatColor.translateAlternateColorCodes;
 
 public class FlagGui implements Listener {
 
     private final boolean editable;
+    private final boolean showAll;
     private final int size;
     private final Player player;
     private final String name;
@@ -68,6 +71,11 @@ public class FlagGui implements Listener {
     private Inventory inv;
 
     public FlagGui(String name, Player player, Region region, boolean editable, int maxSlots) {
+        this(name, player, region, editable, maxSlots, false);
+    }
+
+    public FlagGui(String name, Player player, Region region, boolean editable, int maxSlots, boolean showAll) {
+        this.showAll = showAll;
         this.editable = editable;
         this.name = name;
         this.player = player;
@@ -89,55 +97,22 @@ public class FlagGui implements Listener {
         }
         this.guiItems = new ItemStack[this.size];
 
-        for (String flag : RedProtect.get().getConfigManager().getDefFlags()) {
-            try {
-                if (!RedProtect.get().getConfigManager().guiRoot().gui_flags.containsKey(flag)) {
-                    continue;
-                }
-                if (RedProtect.get().getPermissionHandler().hasFlagPerm(player, flag) && (RedProtect.get().getConfigManager().configRoot().flags.containsKey(flag) || CoreConfigManager.ADMIN_FLAGS.contains(flag))) {
-                    if (flag.equals("pvp") && !RedProtect.get().getConfigManager().configRoot().flags.containsKey("pvp")) {
-                        continue;
-                    }
-
-                    int i = RedProtect.get().getConfigManager().getGuiSlot(flag);
-
-                    Object flagValue = region.getFlags().get(flag);
-
-                    String flagString;
-                    if (flagValue instanceof Boolean) {
-                        flagString = RedProtect.get().guiLang.getFlagString(flagValue.toString());
-                    } else {
-                        flagString = RedProtect.get().guiLang.getFlagString("list");
-                    }
-
-                    if (flag.equalsIgnoreCase("clan")) {
-                        if (flagValue.toString().isEmpty()) {
-                            flagString = RedProtect.get().guiLang.getFlagString("false");
-                        } else {
-                            flagString = RedProtect.get().guiLang.getFlagString("true");
-                        }
-                    }
-
-                    this.guiItems[i] = new ItemStack(Material.getMaterial(RedProtect.get().getConfigManager().guiRoot().gui_flags.get(flag).material));
-                    ItemMeta guiMeta = this.guiItems[i].getItemMeta();
-                    guiMeta.setDisplayName(translateAlternateColorCodes('&', RedProtect.get().guiLang.getFlagName(flag)));
-                    List<String> lore = new ArrayList<>(Arrays.asList(
-                            translateAlternateColorCodes('&', RedProtect.get().guiLang.getFlagString("value") + " " + flagString),
-                            "§0" + flag));
-                    lore.addAll(RedProtect.get().guiLang.getFlagDescription(flag));
-                    guiMeta.setLore(lore);
-                    Enchantment enchType = Enchantment.UNBREAKING;
-                    if (flagValue.toString().equalsIgnoreCase("true")) {
-                        guiMeta.addEnchant(enchType, 0, true);
-                    } else {
-                        guiMeta.removeEnchant(enchType);
-                    }
-                    guiMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-                    this.guiItems[i].setType(Material.getMaterial(RedProtect.get().getConfigManager().guiRoot().gui_flags.get(flag).material));
-                    this.guiItems[i].setItemMeta(guiMeta);
-                }
-            } catch (Exception e) {
-                RedProtect.get().getLanguageManager().sendMessage(this.player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", flag)});
+        SortedSet<String> flags = RedProtect.get().getConfigManager().getDefFlags();
+        if (showAll) {
+            flags = new TreeSet<>(flags);
+            flags.addAll(CoreConfigManager.ADMIN_FLAGS);
+        }
+        List<String> noEntryFlags = new ArrayList<>();
+        for (String flag : flags) {
+            if (RedProtect.get().getConfigManager().guiRoot().gui_flags.containsKey(flag)) {
+                this.renderFlag(flag, false);
+            } else {
+                noEntryFlags.add(flag);
+            }
+        }
+        if (showAll) {
+            for (String flag : noEntryFlags) {
+                this.renderFlag(flag, true);
             }
         }
 
@@ -146,6 +121,92 @@ public class FlagGui implements Listener {
                 this.guiItems[slotc] = RedProtect.get().getConfigManager().getGuiSeparator();
             }
         }
+    }
+
+    private void renderFlag(String flag, boolean autoSlot) {
+        try {
+            if (flag.equals("pvp") && !RedProtect.get().getConfigManager().configRoot().flags.containsKey("pvp")) {
+                return;
+            }
+            if (!showAll && !RedProtect.get().getPermissionHandler().hasFlagPerm(player, flag)) {
+                return;
+            }
+
+            int i;
+            if (autoSlot) {
+                i = firstFreeSlot();
+                if (i < 0) {
+                    return;
+                }
+            } else {
+                i = RedProtect.get().getConfigManager().getGuiSlot(flag);
+            }
+            if (i < 0 || i >= this.size || this.guiItems[i] != null) {
+                i = firstFreeSlot();
+                if (i < 0) {
+                    return;
+                }
+            }
+
+            Material material;
+            if (autoSlot) {
+                material = Material.BOOK;
+            } else {
+                material = Material.getMaterial(RedProtect.get().getConfigManager().guiRoot().gui_flags.get(flag).material);
+                if (material == null) {
+                    material = Material.BOOK;
+                }
+            }
+
+            Object flagValue = this.region.getFlags().get(flag);
+            boolean boolValue = flagValue instanceof Boolean && (Boolean) flagValue;
+
+            String flagString;
+            if (flagValue instanceof Boolean) {
+                flagString = RedProtect.get().guiLang.getFlagString(flagValue.toString());
+            } else if (flagValue == null) {
+                flagString = RedProtect.get().guiLang.getFlagString("false");
+            } else {
+                flagString = RedProtect.get().guiLang.getFlagString("list");
+            }
+
+            if (flag.equalsIgnoreCase("clan")) {
+                if (flagValue == null || flagValue.toString().isEmpty()) {
+                    flagString = RedProtect.get().guiLang.getFlagString("false");
+                } else {
+                    flagString = RedProtect.get().guiLang.getFlagString("true");
+                }
+            }
+
+            this.guiItems[i] = new ItemStack(material);
+            ItemMeta guiMeta = this.guiItems[i].getItemMeta();
+            guiMeta.setDisplayName(translateAlternateColorCodes('&', RedProtect.get().guiLang.getFlagName(flag)));
+            List<String> lore = new ArrayList<>(Arrays.asList(
+                    translateAlternateColorCodes('&', RedProtect.get().guiLang.getFlagString("value") + " " + flagString),
+                    "§0" + flag));
+            lore.addAll(RedProtect.get().guiLang.getFlagDescription(flag));
+            guiMeta.setLore(lore);
+            Enchantment enchType = Enchantment.UNBREAKING;
+            if (boolValue) {
+                guiMeta.addEnchant(enchType, 0, true);
+            } else {
+                guiMeta.removeEnchant(enchType);
+            }
+            guiMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            this.guiItems[i].setType(material);
+            this.guiItems[i].setItemMeta(guiMeta);
+        } catch (Exception e) {
+            RedProtect.get().getLanguageManager().sendMessage(this.player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", flag)});
+        }
+    }
+
+    private int firstFreeSlot() {
+        for (int i = 0; i < this.size; i++) {
+            if (this.guiItems[i] == null) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     @EventHandler
