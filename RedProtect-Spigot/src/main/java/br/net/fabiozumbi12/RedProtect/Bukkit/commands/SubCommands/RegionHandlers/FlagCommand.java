@@ -81,7 +81,8 @@ public class FlagCommand implements SubCommand {
                 Region r = RedProtect.get().getRegionManager().getTopRegion(player.getLocation());
                 if (r != null) {
                     if (r.isLeader(player) || r.isAdmin(player) || RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag")) {
-                        FlagGui gui = new FlagGui(RedProtect.get().getUtil().getTitleName(r), player, r, false, RedProtect.get().getConfigManager().getGuiMaxSlot());
+                        boolean showAll = RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag");
+                        FlagGui gui = new FlagGui(RedProtect.get().getUtil().getTitleName(r), player, r, false, RedProtect.get().getConfigManager().getGuiMaxSlot(), showAll);
                         gui.open();
                     } else {
                         RedProtect.get().getLanguageManager().sendMessage(player, "cmdmanager.region.flag.nopermregion");
