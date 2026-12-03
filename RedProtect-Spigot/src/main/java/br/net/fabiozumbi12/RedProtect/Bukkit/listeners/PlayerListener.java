@@ -1503,10 +1503,6 @@ public class PlayerListener implements Listener {
     }
 
     private void EnterExitNotify(Region r, Player p) {
-        if (RedProtect.get().getConfigManager().configRoot().notify.region_enter_mode.equalsIgnoreCase("OFF")) {
-            return;
-        }
-
         if (!r.canEnter(p)) {
             return;
         }
@@ -1515,6 +1511,9 @@ public class PlayerListener implements Listener {
         String m = "";
         //Enter-Exit notifications
         if (r.getWelcome().isEmpty()) {
+            if (RedProtect.get().getConfigManager().configRoot().notify.region_enter_mode.equalsIgnoreCase("OFF")) {
+                return;
+            }
             if (RedProtect.get().getConfigManager().configRoot().notify.region_enter_mode.equalsIgnoreCase("BOSSBAR")
                     || RedProtect.get().getConfigManager().configRoot().notify.region_enter_mode.equalsIgnoreCase("ACTIONBAR")
                     || RedProtect.get().getConfigManager().configRoot().notify.region_enter_mode.equalsIgnoreCase("CHAT")) {
