@@ -258,6 +258,13 @@ public class PlayerListener implements Listener {
             }
 
         } else { //if r != null >>
+            if (b != null && (b.getType().name().startsWith("POTTED_") || b.getType().name().equals("FLOWER_POT")) && !r.canBuild(p)) {
+                RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.cantinteract");
+                event.setCancelled(true);
+                event.setUseItemInHand(Event.Result.DENY);
+                event.setUseInteractedBlock(Event.Result.DENY);
+                return;
+            }
             //other blocks and interactions
             if (itemInHand != null && (event.getAction().name().equals("RIGHT_CLICK_BLOCK") || b == null)) {
                 Material hand = itemInHand.getType();
