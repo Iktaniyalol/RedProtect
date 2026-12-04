@@ -33,6 +33,7 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.commands.SubCommand;
 import br.net.fabiozumbi12.RedProtect.Bukkit.guis.ChestFlagGui;
 import br.net.fabiozumbi12.RedProtect.Bukkit.guis.FlagGui;
 import br.net.fabiozumbi12.RedProtect.Core.config.CoreConfigManager;
+import br.net.fabiozumbi12.RedProtect.Core.helpers.Replacer;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.World;
@@ -83,6 +84,10 @@ public class FlagCommand implements SubCommand {
                     if (r.isLeader(player) || r.isAdmin(player) || RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag")) {
                         boolean showAll = RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag");
                         FlagGui gui = new FlagGui(RedProtect.get().getUtil().getTitleName(r), player, r, false, RedProtect.get().getConfigManager().getGuiMaxSlot(), showAll);
+                        if (gui.isEmpty()) {
+                            RedProtect.get().getLanguageManager().sendMessage(player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", "gui")});
+                            return true;
+                        }
                         gui.open();
                     } else {
                         RedProtect.get().getLanguageManager().sendMessage(player, "cmdmanager.region.flag.nopermregion");
@@ -103,6 +108,10 @@ public class FlagCommand implements SubCommand {
                 if (args[0].equalsIgnoreCase("gui-admin")) {
                     if (RedProtect.get().getPermissionHandler().hasPerm(sender, "redprotect.command.admin.flag")) {
                         FlagGui gui = new FlagGui(RedProtect.get().getUtil().getTitleName(r), player, r, false, RedProtect.get().getConfigManager().getGuiMaxSlot(), true);
+                        if (gui.isEmpty()) {
+                            RedProtect.get().getLanguageManager().sendMessage(player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", "gui-admin")});
+                            return true;
+                        }
                         gui.open();
                     } else {
                         RedProtect.get().getLanguageManager().sendMessage(player, "no.permission");
@@ -113,6 +122,10 @@ public class FlagCommand implements SubCommand {
                 if (args[0].equalsIgnoreCase("gui-edit")) {
                     if (RedProtect.get().getPermissionHandler().hasCommandPerm(player, "gui-edit")) {
                         FlagGui gui = new FlagGui(RedProtect.get().getLanguageManager().get("gui.editflag"), player, r, true, RedProtect.get().getConfigManager().getGuiMaxSlot());
+                        if (gui.isEmpty()) {
+                            RedProtect.get().getLanguageManager().sendMessage(player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", "gui-edit")});
+                            return true;
+                        }
                         gui.open();
                     } else {
                         RedProtect.get().getLanguageManager().sendMessage(player, "no.permission");
@@ -191,7 +204,7 @@ public class FlagCommand implements SubCommand {
         if (args.length == 0) {
             SortedSet<String> tab = new TreeSet<>(RedProtect.get().getConfigManager().getDefFlags());
             for (String flag : CoreConfigManager.ADMIN_FLAGS) {
-                if (RedProtect.get().getPermissionHandler().hasFlagPerm((Player) sender, flag)) {
+                if (sender instanceof Player && RedProtect.get().getPermissionHandler().canSetFlag((Player) sender, flag)) {
                     tab.add(flag);
                 }
             }
@@ -205,7 +218,7 @@ public class FlagCommand implements SubCommand {
                 }
             }
             for (String flag : CoreConfigManager.ADMIN_FLAGS) {
-                if (flag.startsWith(args[0]) && RedProtect.get().getPermissionHandler().hasFlagPerm((Player) sender, flag)) {
+                if (flag.startsWith(args[0]) && sender instanceof Player && RedProtect.get().getPermissionHandler().canSetFlag((Player) sender, flag)) {
                     tab.add(flag);
                 }
             }

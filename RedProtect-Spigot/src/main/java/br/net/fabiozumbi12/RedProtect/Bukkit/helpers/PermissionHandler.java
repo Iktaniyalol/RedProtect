@@ -51,6 +51,15 @@ public class PermissionHandler {
         return this.hasPerm(p, adminPerm) || this.hasPerm(p, userPerm);
     }
 
+    public boolean canSetFlag(Player p, String flag) {
+        boolean playerFlag = RedProtect.get().getConfigManager().getDefFlags().contains(flag)
+                && RedProtect.get().getConfigManager().guiRoot().gui_flags.containsKey(flag);
+        if (playerFlag) {
+            return this.hasFlagPerm(p, flag);
+        }
+        return this.hasPerm(p, "redprotect.command.admin.flag");
+    }
+
     public boolean hasPermOrBypass(Player p, String perm) {
         return hasPerm(p, perm) || hasPerm(p, perm + ".bypass");
     }

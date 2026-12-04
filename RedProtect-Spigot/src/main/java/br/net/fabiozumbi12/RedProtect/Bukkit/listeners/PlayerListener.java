@@ -320,7 +320,7 @@ public class PlayerListener implements Listener {
                                 RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("playerlistener.region.sign.cantflag"));
                                 return;
                             }
-                            if (RedProtect.get().getPermissionHandler().hasFlagPerm(p, flag) && (RedProtect.get().getConfigManager().configRoot().flags.containsKey(flag) || CoreConfigManager.ADMIN_FLAGS.contains(flag))) {
+                            if (RedProtect.get().getPermissionHandler().canSetFlag(p, flag) && (RedProtect.get().getConfigManager().configRoot().flags.containsKey(flag) || CoreConfigManager.ADMIN_FLAGS.contains(flag))) {
                                 if (br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI.hookIsLocked(r)) {
                                     RedProtect.get().getLanguageManager().sendMessage(p, "cmdmanager.region.locked");
                                     return;

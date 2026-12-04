@@ -1007,7 +1007,7 @@ public class CommandHandlers {
         } else if (!lockedAbort(p, r)) {
             Object objflag = RedProtect.get().getUtil().parseObject(value);
             if ((
-                    !RedProtect.get().getPermissionHandler().hasFlagPerm(p, flag)
+                    !RedProtect.get().getPermissionHandler().canSetFlag(p, flag)
                         || !RedProtect.get().getConfigManager().configRoot().flags.containsKey(flag) && !CoreConfigManager.ADMIN_FLAGS.contains(flag)
                 )
                 && !flag.equalsIgnoreCase("info")) {
@@ -1353,7 +1353,7 @@ public class CommandHandlers {
         StringBuilder sb = new StringBuilder();
 
         for (String flag : CoreConfigManager.ADMIN_FLAGS) {
-            if (RedProtect.get().getPermissionHandler().hasFlagPerm(p, flag)) {
+            if (RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.command.admin.flag")) {
                 sb.append(flag).append(", ");
             }
         }

@@ -45,6 +45,8 @@ import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -123,9 +125,58 @@ public class VersionHelperLatest implements VersionHelper {
         }
 
         for (String key : RedProtect.get().getConfigManager().getDefFlagsValues().keySet()) {
-            guiRoot.gui_flags.putIfAbsent(key, new FlagGuiCategory.GuiFlag(Material.GOLDEN_APPLE.name(), 0));
+            guiRoot.gui_flags.putIfAbsent(key, new FlagGuiCategory.GuiFlag(
+                    DEF_FLAG_ICONS.getOrDefault(key, Material.GOLDEN_APPLE).name(),
+                    DEF_FLAG_SLOTS.getOrDefault(key, 0)));
         }
         return guiRoot;
+    }
+
+    private static final Map<String, Material> DEF_FLAG_ICONS = new HashMap<>();
+    private static final Map<String, Integer> DEF_FLAG_SLOTS = new HashMap<>();
+
+    static {
+        DEF_FLAG_ICONS.put("allow-effects", Material.BEACON);
+        DEF_FLAG_ICONS.put("allow-potions", Material.BREWING_STAND);
+        DEF_FLAG_ICONS.put("block-transform", Material.PISTON);
+        DEF_FLAG_ICONS.put("can-grow", Material.BONE_MEAL);
+        DEF_FLAG_ICONS.put("fire", Material.CAMPFIRE);
+        DEF_FLAG_ICONS.put("flow", Material.WATER_BUCKET);
+        DEF_FLAG_ICONS.put("flow-damage", Material.LAVA_BUCKET);
+        DEF_FLAG_ICONS.put("gravity", Material.SAND);
+        DEF_FLAG_ICONS.put("iceform-player", Material.ICE);
+        DEF_FLAG_ICONS.put("iceform-world", Material.PACKED_ICE);
+        DEF_FLAG_ICONS.put("leaves-decay", Material.OAK_LEAVES);
+        DEF_FLAG_ICONS.put("smart-door", Material.IRON_DOOR);
+        DEF_FLAG_ICONS.put("spawn-animals", Material.HAY_BLOCK);
+        DEF_FLAG_ICONS.put("spawn-monsters", Material.SPAWNER);
+        DEF_FLAG_ICONS.put("teleport", Material.CHORUS_FRUIT);
+        DEF_FLAG_ICONS.put("use-potions", Material.GLASS_BOTTLE);
+        DEF_FLAG_ICONS.put("spawn-wither", Material.WITHER_SKELETON_SKULL);
+        DEF_FLAG_ICONS.put("cropsfarm", Material.WHEAT);
+        DEF_FLAG_ICONS.put("treefarm", Material.OAK_SAPLING);
+        DEF_FLAG_ICONS.put("minefarm", Material.STONE_PICKAXE);
+
+        DEF_FLAG_SLOTS.put("allow-effects", 34);
+        DEF_FLAG_SLOTS.put("allow-potions", 35);
+        DEF_FLAG_SLOTS.put("block-transform", 36);
+        DEF_FLAG_SLOTS.put("can-grow", 37);
+        DEF_FLAG_SLOTS.put("fire", 38);
+        DEF_FLAG_SLOTS.put("flow", 39);
+        DEF_FLAG_SLOTS.put("flow-damage", 40);
+        DEF_FLAG_SLOTS.put("gravity", 41);
+        DEF_FLAG_SLOTS.put("iceform-player", 42);
+        DEF_FLAG_SLOTS.put("iceform-world", 43);
+        DEF_FLAG_SLOTS.put("leaves-decay", 44);
+        DEF_FLAG_SLOTS.put("smart-door", 45);
+        DEF_FLAG_SLOTS.put("spawn-animals", 46);
+        DEF_FLAG_SLOTS.put("spawn-monsters", 47);
+        DEF_FLAG_SLOTS.put("teleport", 48);
+        DEF_FLAG_SLOTS.put("use-potions", 49);
+        DEF_FLAG_SLOTS.put("spawn-wither", 50);
+        DEF_FLAG_SLOTS.put("cropsfarm", 51);
+        DEF_FLAG_SLOTS.put("treefarm", 52);
+        DEF_FLAG_SLOTS.put("minefarm", 53);
     }
 
     @Override
