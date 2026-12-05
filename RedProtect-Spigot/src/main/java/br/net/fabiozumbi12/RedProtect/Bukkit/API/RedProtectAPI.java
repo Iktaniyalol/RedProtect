@@ -108,6 +108,19 @@ public class RedProtectAPI {
     }
 
     /**
+     * Aggregate {@code allowMobGrief} across hooks. First non-null answer wins.
+     *
+     * @return {@code TRUE}/{@code FALSE} override or {@code null} for default.
+     */
+    public static Boolean hookAllowMobGrief(Entity source, Region r) {
+        for (ProtectionHook h : PROTECTION_HOOKS) {
+            Boolean res = h.allowMobGrief(source, r);
+            if (res != null) return res;
+        }
+        return null;
+    }
+
+    /**
      * Aggregate {@code canInteract} across hooks. First non-null answer wins.
      *
      * @return {@code TRUE}/{@code FALSE} override or {@code null} for default.

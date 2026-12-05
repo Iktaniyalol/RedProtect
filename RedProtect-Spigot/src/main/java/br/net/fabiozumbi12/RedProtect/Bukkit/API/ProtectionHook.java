@@ -14,5 +14,9 @@ public interface ProtectionHook {
 
     Boolean canInteract(Player p, Region r);
 
+    default Boolean allowMobGrief(Entity source, Region r) {
+        return null;
+    }
+
     boolean isLocked(Region r);
 }

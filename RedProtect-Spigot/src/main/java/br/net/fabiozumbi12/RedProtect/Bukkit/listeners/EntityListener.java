@@ -27,6 +27,7 @@
 package br.net.fabiozumbi12.RedProtect.Bukkit.listeners;
 
 import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
+import br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.helpers.ContainerManager;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.LogLevel;
@@ -350,7 +351,10 @@ public class EntityListener implements Listener {
                 return;
             }
             if (r != null && !r.canMobLoot()) {
-                event.setCancelled(true);
+                Boolean hook = RedProtectAPI.hookAllowMobGrief(e, r);
+                if (hook == null || !hook) {
+                    event.setCancelled(true);
+                }
             }
         }
 
