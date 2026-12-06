@@ -51,16 +51,39 @@ public abstract class RegionBuilder {
     }
 
     protected void setErrorSign(SignChangeEvent e, String error) {
+        setErrorSign(e, error, null);
+    }
+
+    protected void setErrorSign(SignChangeEvent e, String error, Runnable extra) {
         Bukkit.getScheduler().callSyncMethod(RedProtect.get(), () -> {
             Sign sign = (Sign) e.getBlock().getState();
             sign.setLine(0, RedProtect.get().getLanguageManager().get("regionbuilder.signerror"));
             sign.update();
             setError(e.getPlayer(), error);
+            if (extra != null) {
+                extra.run();
+            }
             return true;
         });
     }
 
     protected void setError(Player p, String error) {
         RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.error").replace("{reason}", error));
+    }
+
+    protected void sendClaimLimitDetails(Player p, int used, int limit) {
+        ChatColor color = used >= limit ? ChatColor.RED : ChatColor.GOLD;
+        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.yourclaims").replace("{used}", color + Integer.toString(used)).replace("{limit}", color + Integer.toString(limit)));
+    }
+
+    protected void sendBlockLimitDetails(Player p, int used, int limit, int required) {
+        ChatColor color = used > limit ? ChatColor.RED : ChatColor.GOLD;
+        RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("cmdmanager.yourarea.used").replace("{used}", color + Integer.toString(used)).replace("{limit}", color + Integer.toString(limit)));
+        if (required > 0) {
+            RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.area.required").replace("{area}", Integer.toString(required)));
+        }
+        if (used > limit) {
+            RedProtect.get().getLanguageManager().sendMessage(p, RedProtect.get().getLanguageManager().get("regionbuilder.area.overlimit").replace("{amount}", Integer.toString(used - limit)));
+        }
     }
 }

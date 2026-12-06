@@ -40,8 +40,10 @@ import br.net.fabiozumbi12.RedProtect.Core.region.PlayerRegion;
 import br.net.fabiozumbi12.UltimateFancy.UltimateFancy;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.sacredlabyrinth.phaed.simpleclans.Clan;
 import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
 import org.bukkit.Bukkit;
@@ -568,6 +570,41 @@ public class CommandHandlers {
         }
     }
 
+    public static void handleDeleteConsole(String rname, String world) {
+        Region r = null;
+        if (world != null && !world.isEmpty()) {
+            if (Bukkit.getWorld(world) == null) {
+                RedProtect.get().logger.warning("(Console) Invalid world: " + world);
+                return;
+            }
+            r = RedProtect.get().getRegionManager().getRegion(rname, world);
+        } else {
+            for (World w : Bukkit.getWorlds()) {
+                Region rr = RedProtect.get().getRegionManager().getRegion(rname, w.getName());
+                if (rr != null) {
+                    if (r != null) {
+                        RedProtect.get().logger.warning("(Console) Region " + rname + " exists in more than one world, specify the world");
+                        return;
+                    }
+                    r = rr;
+                }
+            }
+        }
+        if (r == null) {
+            RedProtect.get().logger.warning("(Console) Region not found: " + rname);
+            return;
+        }
+        DeleteRegionEvent event = new DeleteRegionEvent(r, null);
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled()) {
+            RedProtect.get().logger.warning("(Console) Delete of " + rname + " cancelled by another plugin");
+            return;
+        }
+        RedProtect.get().getRegionManager().remove(r, r.getWorld());
+        RedProtect.get().logger.addLog("(Console) REMOVED region " + rname + " in world " + r.getWorld());
+        RedProtect.get().logger.success("Region " + rname + " removed from world " + r.getWorld());
+    }
+
     public static void handleDeleteName(Player p, String rname, String world) {
         Region r = RedProtect.get().getRegionManager().getRegion(rname, p.getWorld().getName());
         if (!world.isEmpty()) {
@@ -923,7 +960,23 @@ public class CommandHandlers {
                 RedProtect.get(),
                 () -> {
                     boolean self = sender instanceof Player && ((Player)sender).getUniqueId().toString().equalsIgnoreCase(uuid);
-                    if (RedProtect.get().getRegionManager().getLeaderRegions(uuid).isEmpty()) {
+                    List<Region> flat = new ArrayList<>();
+                    Set<String> seenIds = new HashSet<>();
+                    for (World w : Bukkit.getWorlds()) {
+                        for (Region r : RedProtect.get().getRegionManager().getRegions(uuid, w.getName())) {
+                            if (seenIds.add(r.getID())) {
+                                flat.add(r);
+                            }
+                        }
+                    }
+                    for (World w : Bukkit.getWorlds()) {
+                        for (Region r : RedProtect.get().getRegionManager().getMemberRegions(uuid, w.getName())) {
+                            if (seenIds.add(r.getID())) {
+                                flat.add(r);
+                            }
+                        }
+                    }
+                    if (flat.isEmpty()) {
                         RedProtect.get()
                             .getLanguageManager()
                             .sendMessage(sender, RedProtect.get().getLanguageManager().get(self ? "cmdmanager.player.younoregions" : "cmdmanager.player.noregions"));
@@ -937,11 +990,6 @@ public class CommandHandlers {
                                     .get(self ? "cmdmanager.region.own.list" : "cmdmanager.region.created.list")
                                     .replace("{player}", RedProtect.get().getUtil().UUIDtoPlayer(uuid))
                             );
-                        List<Region> flat = new ArrayList<>();
-
-                        for (World w : Bukkit.getWorlds()) {
-                            flat.addAll(RedProtect.get().getRegionManager().getRegions(uuid, w.getName()));
-                        }
 
                         int perPage = RedProtect.get().getConfigManager().configRoot().region_settings.region_list.region_per_page;
                         int pages = Math.max(1, (flat.size() + perPage - 1) / perPage);
@@ -966,7 +1014,7 @@ public class CommandHandlers {
                             Region r = flat.get(i);
                             String entry = RedProtect.get()
                                 .getLanguageManager()
-                                .get("cmdmanager.region.list.entry")
+                                .get(r.isLeader(uuid) ? "cmdmanager.region.list.entry" : "cmdmanager.region.list.entry.member")
                                 .replace("{name}", r.getName())
                                 .replace("{world}", r.getWorld())
                                 .replace("{area}", RedProtect.get().getUtil().simuleTotalRegionSize(RedProtect.get().getUtil().PlayerToUUID(uuid), r) + "");

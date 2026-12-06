@@ -158,6 +158,7 @@ public class DefineRegionBuilder extends RegionBuilder {
         boolean claimUnlimited = RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.limits.claim.unlimited");
         if (claimUsed >= claimLimit && claimLimit >= 0 && !claimUnlimited) {
             setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.claim.limit"));
+            sendClaimLimitDetails(p, claimUsed, claimLimit);
             return;
         }
 
@@ -171,6 +172,7 @@ public class DefineRegionBuilder extends RegionBuilder {
         }
         if (pLimit >= 0 && actualArea > pLimit && !areaUnlimited) {
             setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.reach.limit"));
+            sendBlockLimitDetails(p, actualArea, pLimit, regionArea);
             return;
         }
 

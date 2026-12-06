@@ -44,7 +44,15 @@ public class DeleteCommand implements SubCommand {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof ConsoleCommandSender) {
-            CommandHandlers.HandleHelpPage(sender, 1);
+            if (args.length == 1) {
+                CommandHandlers.handleDeleteConsole(args[0], null);
+                return true;
+            }
+            if (args.length == 2) {
+                CommandHandlers.handleDeleteConsole(args[0], args[1]);
+                return true;
+            }
+            RedProtect.get().logger.warning("Usage: /rg delete <region> [world]");
             return true;
         }
 

@@ -229,7 +229,7 @@ public class EncompassRegionBuilder extends RegionBuilder {
                         int claimUsed = RedProtect.get().getRegionManager().getPlayerRegions(p.getUniqueId().toString(), w.getName());
                         boolean claimUnlimited = RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.limits.claim.unlimited");
                         if (claimUsed >= claimLimit && claimLimit >= 0 && !claimUnlimited) {
-                            setErrorSign(e, RedProtect.get().getLanguageManager().get("regionbuilder.reason.claim.limit"));
+                            setErrorSign(e, RedProtect.get().getLanguageManager().get("regionbuilder.reason.claim.limit"), () -> sendClaimLimitDetails(p, claimUsed, claimLimit));
                             return;
                         }
 
@@ -242,7 +242,9 @@ public class EncompassRegionBuilder extends RegionBuilder {
                             actualArea = totalArea + regionArea;
                         }
                         if (pLimit >= 0 && actualArea > pLimit && !areaUnlimited) {
-                            setErrorSign(e, RedProtect.get().getLanguageManager().get("regionbuilder.reason.reach.limit"));
+                            final int fUsed = actualArea;
+                            final int fRequired = regionArea;
+                            setErrorSign(e, RedProtect.get().getLanguageManager().get("regionbuilder.reason.reach.limit"), () -> sendBlockLimitDetails(p, fUsed, pLimit, fRequired));
                             return;
                         }
 

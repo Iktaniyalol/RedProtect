@@ -158,6 +158,38 @@ public class PAPIHook extends PlaceholderExpansion {
                 }
             }
             return l == -1 ? RedProtect.get().getLanguageManager().get("regionbuilder.area.unlimited") : String.valueOf(l);
+        } else if (lowerArg.equals("player_left_claims") || lowerArg.equals("left_claims")) {
+            String used = onRequest(offlinePlayer, "player_used_claims");
+            String total = onRequest(offlinePlayer, "player_total_claims");
+            if (used == null || total == null || used.equals(total)) {
+                return total;
+            }
+            try {
+                int u = Integer.parseInt(used.trim());
+                int t = Integer.parseInt(total.trim());
+                if (t < 0) {
+                    return total;
+                }
+                return String.valueOf(Math.max(0, t - u));
+            } catch (NumberFormatException ignored) {
+                return total;
+            }
+        } else if (lowerArg.equals("player_left_blocks") || lowerArg.equals("left_blocks")) {
+            String used = onRequest(offlinePlayer, "player_used_blocks");
+            String total = onRequest(offlinePlayer, "player_total_blocks");
+            if (used == null || total == null || used.equals(total)) {
+                return total;
+            }
+            try {
+                int u = Integer.parseInt(used.trim());
+                int t = Integer.parseInt(total.trim());
+                if (t < 0) {
+                    return total;
+                }
+                return String.valueOf(Math.max(0, t - u));
+            } catch (NumberFormatException ignored) {
+                return total;
+            }
         } else if (lowerArg.startsWith("region_flag_value_")) {
             if (p == null || p.getLocation() == null) {
                 return "--";
