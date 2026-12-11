@@ -988,6 +988,39 @@ public class PlayerListener implements Listener {
         }
     }
 
+    private Region getFleeBarrierRegion(String world, Location lfrom, Location lto, Region rfrom, int margin) {
+        for (Region r : RedProtect.get().getRegionManager().getRegionsByWorld(world)) {
+            if (r == rfrom || r.getFlagBool("pvp")) {
+                continue;
+            }
+            if (lto.getBlockY() < r.getMinY() || lto.getBlockY() > r.getMaxY()) {
+                continue;
+            }
+            double dx = distToBox(lto.getX(), r.getMinMbrX(), r.getMaxMbrX());
+            double dz = distToBox(lto.getZ(), r.getMinMbrZ(), r.getMaxMbrZ());
+            double d2 = dx * dx + dz * dz;
+            if (d2 >= (double) margin * margin) {
+                continue;
+            }
+            double pdx = distToBox(lfrom.getX(), r.getMinMbrX(), r.getMaxMbrX());
+            double pdz = distToBox(lfrom.getZ(), r.getMinMbrZ(), r.getMaxMbrZ());
+            if (d2 < pdx * pdx + pdz * pdz - 0.0001) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    private double distToBox(double v, double min, double max) {
+        if (v < min) {
+            return min - v;
+        }
+        if (v > max) {
+            return v - max;
+        }
+        return 0;
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onPlayerMovement(PlayerMoveEvent e) {
         if (RedProtect.get().getConfigManager().configRoot().performance.disable_onPlayerMoveEvent_handler) {
@@ -1027,6 +1060,21 @@ public class PlayerListener implements Listener {
         Region r = RedProtect.get().getRegionManager().getTopRegion(lto);
 
         World w = lfrom.getWorld();
+
+        if (RedProtect.get().hooks.checkPvPm() && !p.hasPermission("redprotect.flag.pvp.bypass")) {
+            CombatPlayer cp = CombatPlayer.get(p);
+            if (cp != null && cp.isInCombat()) {
+                int margin = RedProtect.get().getConfigManager().configRoot().cantfleepvp_margin;
+                if (margin > 0) {
+                    Region rNear = getFleeBarrierRegion(w.getName(), lfrom, lto, rfrom, margin);
+                    if (rNear != null) {
+                        RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.cantfleepvp");
+                        e.setTo(RedProtect.get().getUtil().DenyEnterPlayer(w, lfrom, e.getTo(), rNear, false));
+                        return;
+                    }
+                }
+            }
+        }
 
         if (r != null) {
 

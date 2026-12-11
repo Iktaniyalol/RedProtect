@@ -46,6 +46,8 @@ public class MainCategory {
     public List<String> command_confirm = new ArrayList<>(Arrays.asList("kill", "delete", "redefine", "regen", "undo", "rename", "fileToMysql", "mysqlToFile", "mychunktorp", "single-to-files", "files-to-single", "gpTorp"));
     @Setting(value = "deny-message-cooldown", comment = "Seconds between the same deny message (\"You can't...\") per player. 0 = disabled.")
     public int deny_message_cooldown = 3;
+    @Setting(value = "cantfleepvp-margin", comment = "Blocks to extend the combat-tag entry barrier outside pvp-free regions. 0 = barrier exactly at region border.")
+    public int cantfleepvp_margin = 2;
     @Setting(value = "allowed-claim-worlds", comment = "WorldProperties where players will be allowed to claim regions.")
     public List<String> allowed_claim_worlds = new ArrayList<>();
     @Setting(value = "file-type", comment = "File type to save regions. Values: \"file\" or \"mysql\"")
