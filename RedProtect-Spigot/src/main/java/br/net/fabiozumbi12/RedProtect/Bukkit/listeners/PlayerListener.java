@@ -397,7 +397,7 @@ public class PlayerListener implements Listener {
                         } else {
                             DoorManager.ChangeDoor(b, r);
                         }
-                    } else if (itemInHand != null && (itemInHand.getType().name().startsWith("BOAT") || itemInHand.getType().name().contains("MINECART"))) {
+                    } else if (itemInHand != null && (Tag.ITEMS_BOATS.isTagged(itemInHand.getType()) || itemInHand.getType().name().contains("MINECART"))) {
                         if (!r.canMinecart(p)) {
                             RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.region.cantplace");
                             event.setUseItemInHand(Event.Result.DENY);

@@ -318,7 +318,7 @@ public class GlobalListener implements Listener {
             return;
         }
 
-        if (item.name().contains("MINECART") || item.name().contains("BOAT")) {
+        if (Tag.ITEMS_BOATS.isTagged(item) || item.name().contains("MINECART")) {
             if (!RedProtect.get().getConfigManager().globalFlagsRoot().worlds.get(p.getWorld().getName()).use_minecart && !p.hasPermission("redprotect.bypass.world")) {
                 e.setCancelled(true);
                 RedProtect.get().logger.debug(LogLevel.DEFAULT, "GlobalListener - Can't place minecart/boat!");
@@ -433,7 +433,7 @@ public class GlobalListener implements Listener {
         }
 
         if (itemInHand != null) {
-            if (itemInHand.getType().name().startsWith("BOAT") || itemInHand.getType().name().contains("MINECART")) {
+            if (Tag.ITEMS_BOATS.isTagged(itemInHand.getType()) || itemInHand.getType().name().contains("MINECART")) {
                 if (!RedProtect.get().getConfigManager().globalFlagsRoot().worlds.get(p.getWorld().getName()).use_minecart && !p.hasPermission("redprotect.bypass.world")) {
                     e.setUseItemInHand(Event.Result.DENY);
                     e.setCancelled(true);

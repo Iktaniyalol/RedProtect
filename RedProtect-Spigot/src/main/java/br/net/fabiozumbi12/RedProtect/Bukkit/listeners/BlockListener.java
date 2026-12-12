@@ -297,7 +297,7 @@ public class BlockListener implements Listener {
 
         if (r != null) {
 
-            if (!r.canMinecart(p) && (m.name().contains("MINECART") || m.name().contains("BOAT"))) {
+            if (!r.canMinecart(p) && (Tag.ITEMS_BOATS.isTagged(m) || m.name().contains("MINECART"))) {
                 RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.region.cantplace");
                 e.setCancelled(true);
                 return;
