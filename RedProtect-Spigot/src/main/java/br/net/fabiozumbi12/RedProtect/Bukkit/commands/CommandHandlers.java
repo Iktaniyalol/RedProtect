@@ -1019,12 +1019,12 @@ public class CommandHandlers {
                                 .replace("{world}", r.getWorld())
                                 .replace("{area}", RedProtect.get().getUtil().simuleTotalRegionSize(RedProtect.get().getUtil().PlayerToUUID(uuid), r) + "");
                             if (canTp) {
-                                fancy.text(entry)
+                                fancy.text((i > min ? "\n" : "") + entry)
                                     .hoverShowText(RedProtect.get().getLanguageManager().get("cmdmanager.list.hover").replace("{region}", r.getName()))
                                     .clickRunCmd("/rp " + getCmd("teleport") + " " + r.getName() + " " + r.getWorld())
                                     .next();
                             } else {
-                                fancy.textAndNext(entry);
+                                fancy.textAndNext((i > min ? "\n" : "") + entry);
                             }
                         }
 
@@ -1038,7 +1038,7 @@ public class CommandHandlers {
                                             .replace("{player}", RedProtect.get().getUtil().UUIDtoPlayer(uuid) + " " + (page + 1))
                                 )
                                 .clickRunCmd(next)
-                                .hoverShowText(RedProtect.get().getLanguageManager().get("general.color") + next);
+                                .hoverShowText(RedProtect.get().getLanguageManager().get("general.color") + next + "§r");
                         }
 
                         fancy.send(sender);

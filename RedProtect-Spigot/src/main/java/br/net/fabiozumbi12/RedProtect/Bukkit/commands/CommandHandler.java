@@ -829,7 +829,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter, Listener {
                                         .replace("{name}", r.getName())
                                         .replace("{world}", r.getWorld())
                                         .replace("{area}", "" + r.getArea());
-                                fancy.text(entry)
+                                fancy.text((i > min ? "\n" : "") + entry)
                                         .hoverShowText(RedProtect.get().getLanguageManager().get("cmdmanager.list.hover").replace("{region}", r.getName()))
                                         .clickRunCmd("/rp " + CommandHandlers.getCmd("teleport") + " " + r.getName() + " " + r.getWorld())
                                         .next();
