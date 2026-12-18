@@ -734,7 +734,7 @@ public class PlayerListener implements Listener {
             }
 
             //Combat tag flee check
-            if (rto != rfrom && RedProtect.get().hooks.checkPvPm() && !rto.getFlagBool("pvp") && !p.hasPermission("redprotect.flag.pvp.bypass")) {
+            if (rto != rfrom && isPvPEnabledAt(rfrom) && RedProtect.get().hooks.checkPvPm() && !rto.getFlagBool("pvp") && !p.hasPermission("redprotect.flag.pvp.bypass")) {
                 CombatPlayer cp = CombatPlayer.get(p);
                 if (cp != null && cp.isInCombat()) {
                     RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.cantfleepvp");
@@ -1011,6 +1011,10 @@ public class PlayerListener implements Listener {
         return null;
     }
 
+    private boolean isPvPEnabledAt(Region region) {
+        return region == null || region.getFlagBool("pvp");
+    }
+
     private double distToBox(double v, double min, double max) {
         if (v < min) {
             return min - v;
@@ -1061,7 +1065,7 @@ public class PlayerListener implements Listener {
 
         World w = lfrom.getWorld();
 
-        if (RedProtect.get().hooks.checkPvPm() && !p.hasPermission("redprotect.flag.pvp.bypass")) {
+        if (isPvPEnabledAt(rfrom) && RedProtect.get().hooks.checkPvPm() && !p.hasPermission("redprotect.flag.pvp.bypass")) {
             CombatPlayer cp = CombatPlayer.get(p);
             if (cp != null && cp.isInCombat()) {
                 int margin = RedProtect.get().getConfigManager().configRoot().cantfleepvp_margin;
