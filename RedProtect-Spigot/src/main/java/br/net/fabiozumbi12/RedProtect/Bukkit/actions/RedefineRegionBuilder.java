@@ -117,7 +117,7 @@ public class RedefineRegionBuilder extends RegionBuilder {
         if (regionArea > 0) {
             actualArea = totalArea - old.getArea() + regionArea;
         }
-        if (pLimit >= 0 && actualArea > pLimit && !areaUnlimited) {
+        if (pLimit >= 0 && actualArea > pLimit && actualArea > totalArea && !areaUnlimited) {
             this.setError(p, RedProtect.get().getLanguageManager().get("regionbuilder.reason.reach.limit"));
             this.sendBlockLimitDetails(p, actualArea, pLimit, regionArea - old.getArea());
             return;
