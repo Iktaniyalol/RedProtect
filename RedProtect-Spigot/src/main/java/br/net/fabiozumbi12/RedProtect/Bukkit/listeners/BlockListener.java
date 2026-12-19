@@ -490,6 +490,13 @@ public class BlockListener implements Listener {
             RedProtect.get().logger.debug(LogLevel.BLOCKS, "Blocks: " + b.getType().name());
             Location l = b.getLocation();
             Region r = RedProtect.get().getRegionManager().getTopRegion(l);
+            if (r != null && e.getEntity() instanceof LivingEntity && !r.canMobLoot()) {
+                Boolean mobGriefHook = br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI.hookAllowMobGrief(e.getEntity(), r);
+                if (!Boolean.TRUE.equals(mobGriefHook)) {
+                    toRemove.add(b);
+                    continue;
+                }
+            }
             // External protection hooks (Clans war explosions).
             if (r != null) {
                 Boolean hook = br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI.hookAllowExplosion(e.getEntity(), r);
@@ -516,9 +523,6 @@ public class BlockListener implements Listener {
                 continue;
             }
 
-            if (e.getEntity() instanceof LivingEntity && !r.canMobLoot()) {
-                toRemove.add(b);
-            }
         }
         if (!toRemove.isEmpty()) {
             e.blockList().removeAll(toRemove);
