@@ -33,6 +33,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -76,6 +77,14 @@ public class RedProtectAPI {
     public static Boolean hookCanBuild(Player p, Region r) {
         for (ProtectionHook h : PROTECTION_HOOKS) {
             Boolean res = h.canBuild(p, r);
+            if (res != null) return res;
+        }
+        return null;
+    }
+
+    public static Boolean hookBypassDenyBreak(Player p, Region r, Block block) {
+        for (ProtectionHook h : PROTECTION_HOOKS) {
+            Boolean res = h.bypassDenyBreak(p, r, block);
             if (res != null) return res;
         }
         return null;

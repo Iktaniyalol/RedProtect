@@ -28,6 +28,7 @@ package br.net.fabiozumbi12.RedProtect.Bukkit.listeners;
 
 import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
+import br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI;
 import br.net.fabiozumbi12.RedProtect.Bukkit.actions.EncompassRegionBuilder;
 import br.net.fabiozumbi12.RedProtect.Bukkit.helpers.ContainerManager;
 import br.net.fabiozumbi12.RedProtect.Bukkit.region.RegionBuilder;
@@ -400,7 +401,9 @@ public class BlockListener implements Listener {
             }
         }
 
-        if (r != null && !RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.bypass") && r.denyBreak(b.getType())) {
+        boolean bypassDenyBreak = Boolean.TRUE.equals(RedProtectAPI.hookBypassDenyBreak(p, r, b));
+        if (r != null && !RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.bypass")
+                && BlockBreakPolicy.shouldDeny(r.denyBreak(b.getType()), bypassDenyBreak)) {
             RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.region.cantbuild");
             e.setCancelled(true);
             return;
