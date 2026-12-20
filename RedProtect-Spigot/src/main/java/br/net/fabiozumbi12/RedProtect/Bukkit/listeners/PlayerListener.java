@@ -487,7 +487,25 @@ public class PlayerListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void onPlayerInteract(PlayerInteractEntityEvent event) {
+    public void onEntityPlace(EntityPlaceEvent event) {
+        Entity entity = event.getEntity();
+        if (!(entity instanceof Boat || entity instanceof Minecart)) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        if (player == null) {
+            return;
+        }
+        Region region = RedProtect.get().getRegionManager().getTopRegion(entity.getLocation());
+        if (region != null && !region.canMinecart(player)) {
+            RedProtect.get().getLanguageManager().sendMessage(player, "blocklistener.region.cantplace");
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
         Entity e = event.getRightClicked();
         Player p = event.getPlayer();
         if (!RedProtect.get().getUtil().isRealPlayer(p)) {
