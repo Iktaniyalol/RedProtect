@@ -31,6 +31,7 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.helpers.ContainerManager;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.LogLevel;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.*;
@@ -42,6 +43,7 @@ import org.bukkit.event.entity.*;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.raid.RaidTriggerEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
@@ -204,6 +206,7 @@ public class EntityListener implements Listener {
 
             Region r1 = RedProtect.get().getRegionManager().getTopRegion(e1.getLocation());
             Region r2 = RedProtect.get().getRegionManager().getTopRegion(e2.getLocation());
+            Player attacker = resolveAttacker(e2);
 
             if (de.getCause().equals(DamageCause.LIGHTNING) || de.getCause().equals(DamageCause.BLOCK_EXPLOSION) || de.getCause().equals(DamageCause.FIRE) || de.getCause().equals(DamageCause.WITHER) || de.getCause().equals(DamageCause.CUSTOM) || de.getCause().equals(DamageCause.ENTITY_EXPLOSION)) {
                 boolean explosion = de.getCause().equals(DamageCause.BLOCK_EXPLOSION) || de.getCause().equals(DamageCause.ENTITY_EXPLOSION);
@@ -215,7 +218,8 @@ public class EntityListener implements Listener {
             }
 
             if (e1 instanceof Player) {
-                if (e2 instanceof Player p2 && !e1.equals(e2)) {
+                if (attacker != null && !e1.equals(attacker)) {
+                    Player p2 = attacker;
                     if (r1 != null) {
                         Material mp2 = p2.getInventory().getItemInMainHand().getType();
                         if (mp2.equals(Material.EGG) && !r1.canProtectiles(p2)) {
@@ -250,17 +254,33 @@ public class EntityListener implements Listener {
                         e.setCancelled(true);
                         RedProtect.get().getLanguageManager().sendMessage(p2, "entitylistener.region.cantpvp");
                     }
+                } else if (attacker == null && e2 instanceof Tameable tameable && tameable.isTamed()) {
+                    if ((r1 != null && r1.flagExists("pvp") && !r1.getFlagBool("pvp")) || (r2 != null && r2.flagExists("pvp") && !r2.getFlagBool("pvp"))) {
+                        e.setCancelled(true);
+                    }
                 }
             } else if (e1 instanceof Animals || e1 instanceof Villager || e1 instanceof Golem || e1 instanceof WaterMob) {
-                if (r1 != null && e2 instanceof Player p2) {
+                if (r1 != null && attacker != null) {
+                    Player p2 = attacker;
                     if (e1 instanceof WaterMob && r1.canFish(p2)) return;
                     if (de.getDamager() instanceof FishHook && r1.canPushAndPull(p2)) return;
                     if (!r1.canInteractPassives(p2)) {
                         e.setCancelled(true);
                         RedProtect.get().getLanguageManager().sendMessage(p2, "entitylistener.region.cantpassive");
                     }
+                } else if (r1 != null && e2 instanceof Tameable tameable && tameable.isTamed() && !r1.canMobLoot()) {
+                    Boolean hook = RedProtectAPI.hookAllowMobGrief(e2, r1);
+                    if (!Boolean.TRUE.equals(hook)) {
+                        e.setCancelled(true);
+                    }
+                } else if (r1 != null && !r1.canMobLoot() && (isRaidOrWitherAttacker(e2) || de.getCause() == DamageCause.WITHER)) {
+                    Boolean hook = RedProtectAPI.hookAllowMobGrief(e2, r1);
+                    if (!Boolean.TRUE.equals(hook)) {
+                        e.setCancelled(true);
+                    }
                 }
-            } else if (e1 instanceof Hanging && e2 instanceof Player p2) {
+            } else if (e1 instanceof Hanging && attacker != null) {
+                Player p2 = attacker;
                 if (r1 != null && !r1.canBuild(p2) && !r1.canBreak(e1.getType())) {
                     e.setCancelled(true);
                     RedProtect.get().getLanguageManager().sendMessage(p2, "playerlistener.region.cantuse");
@@ -270,7 +290,7 @@ public class EntityListener implements Listener {
                     e.setCancelled(true);
                     RedProtect.get().getLanguageManager().sendMessage(p2, "playerlistener.region.cantuse");
                 }
-            } else if (e1 instanceof Hanging && e2 instanceof Monster) {
+            } else if (e1 instanceof Hanging && (e2 instanceof Monster || (e2 instanceof Tameable tameable && tameable.isTamed()))) {
                 if (r1 != null || r2 != null) {
                     RedProtect.get().logger.debug(LogLevel.ENTITY, "Cancelled ItemFrame drop Item");
                     e.setCancelled(true);
@@ -281,6 +301,56 @@ public class EntityListener implements Listener {
                 }
             }
         }
+    }
+
+    private boolean isRaidOrWitherAttacker(Entity entity) {
+        if (entity instanceof Wither || entity instanceof Raider || entity instanceof Vex) {
+            return true;
+        }
+        if (entity instanceof EvokerFangs fangs) {
+            return fangs.getOwner() instanceof Raider;
+        }
+        return false;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onRaidTrigger(RaidTriggerEvent e) {
+        Player p = e.getPlayer();
+        if (!RedProtect.get().getUtil().isRealPlayer(p)) {
+            return;
+        }
+        boolean denied = isProtectedRaidArea(p, p.getLocation());
+        if (!denied && e.getRaid() != null && e.getRaid().getLocation() != null) {
+            denied = isProtectedRaidArea(p, e.getRaid().getLocation());
+        }
+        if (denied) {
+            e.setCancelled(true);
+            RedProtect.get().getLanguageManager().sendMessage(p, "playerlistener.region.cantuse");
+        }
+    }
+
+    private boolean isProtectedRaidArea(Player p, Location center) {
+        if (center == null || center.getWorld() == null) {
+            return false;
+        }
+        Region r = RedProtect.get().getRegionManager().getTopRegion(center);
+        return r != null && !r.canBuild(p);
+    }
+
+    private Player resolveAttacker(Entity entity) {
+        if (entity instanceof Player p) {
+            return p;
+        }
+        if (entity instanceof TNTPrimed tnt) {
+            return resolveAttacker(tnt.getSource());
+        }
+        if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            return resolveAttacker(shooter);
+        }
+        if (entity instanceof Tameable tameable && tameable.isTamed() && tameable.getOwnerUniqueId() != null) {
+            return Bukkit.getPlayer(tameable.getOwnerUniqueId());
+        }
+        return null;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -368,6 +438,19 @@ public class EntityListener implements Listener {
                     }
                 } else if (!r.canFlowDamage()) {
                     event.setCancelled(true);
+                }
+            }
+        }
+
+        if (e instanceof FallingBlock falling) {
+            Region r = RedProtect.get().getRegionManager().getTopRegion(event.getBlock().getLocation());
+            if (r != null) {
+                Location source = falling.getSourceLoc();
+                Region sourceRegion = source != null && source.getWorld() != null && source.getWorld().equals(event.getBlock().getWorld())
+                        ? RedProtect.get().getRegionManager().getTopRegion(source) : null;
+                if (!r.allowGravity() || (sourceRegion != r && (sourceRegion == null || !sourceRegion.sameLeaders(r)))) {
+                    event.setCancelled(true);
+                    falling.remove();
                 }
             }
         }

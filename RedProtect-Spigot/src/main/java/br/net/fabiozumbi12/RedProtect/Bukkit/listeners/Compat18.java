@@ -208,6 +208,10 @@ public class Compat18 implements Listener {
                     }
                     continue;
                 }
+                if (!r.canExplode(null)) {
+                    toRemove.add(b);
+                    continue;
+                }
             }
             if (!cont.canWorldBreak(b)) {
                 toRemove.add(b);

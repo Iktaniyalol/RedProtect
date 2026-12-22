@@ -36,6 +36,7 @@ import br.net.fabiozumbi12.RedProtect.Core.config.CoreConfigManager;
 import br.net.fabiozumbi12.RedProtect.Core.helpers.LogLevel;
 import org.bukkit.*;
 import org.bukkit.block.*;
+import org.bukkit.block.data.Directional;
 import org.bukkit.block.sign.Side;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -43,6 +44,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.block.BlockIgniteEvent.IgniteCause;
+import org.bukkit.event.block.TNTPrimeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
@@ -56,6 +58,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class BlockListener implements Listener {
 
@@ -85,6 +88,18 @@ public class BlockListener implements Listener {
     public void onDispenser(BlockDispenseEvent e) {
         if (RedProtect.get().getUtil().denyPotion(e.getItem(), e.getBlock().getWorld())) {
             e.setCancelled(true);
+            return;
+        }
+        Block dispenser = e.getBlock();
+        if (dispenser.getBlockData() instanceof Directional directional) {
+            Block target = dispenser.getRelative(directional.getFacing());
+            Region rto = RedProtect.get().getRegionManager().getTopRegion(target.getLocation());
+            if (rto != null) {
+                Region rfrom = RedProtect.get().getRegionManager().getTopRegion(dispenser.getLocation());
+                if (rfrom != rto && (rfrom == null || !rfrom.sameLeaders(rto))) {
+                    e.setCancelled(true);
+                }
+            }
         }
     }
 
@@ -474,10 +489,77 @@ public class BlockListener implements Listener {
     public void EntityBreak(EntityInteractEvent event) {
         if (event.getEntity() instanceof Player) return;
 
-        Region r = RedProtect.get().getRegionManager().getTopRegion(event.getEntity().getLocation());
-        if (r != null && !r.canMobLoot() && RedProtect.get().getUtil().checkCrops(event.getBlock(), false)) {
-            event.setCancelled(true);
+        Block block = event.getBlock();
+        Region r = RedProtect.get().getRegionManager().getTopRegion(block.getLocation());
+        if (r == null) return;
+
+        Entity entity = event.getEntity();
+        if (RedProtect.get().getUtil().checkCrops(block, false)) {
+            if (!r.canMobLoot()) {
+                Boolean hook = RedProtectAPI.hookAllowMobGrief(entity, r);
+                if (!Boolean.TRUE.equals(hook)) {
+                    event.setCancelled(true);
+                }
+            }
+            return;
         }
+
+        String typeName = block.getType().name();
+        boolean button = typeName.endsWith("_BUTTON");
+        boolean plate = typeName.endsWith("_PRESSURE_PLATE");
+        if (!button && !plate) return;
+
+        if (entity instanceof AbstractArrow arrow && arrow.getShooter() instanceof Entity shooter) {
+            Player shooterPlayer = resolvePlayer(shooter);
+            boolean allowed = shooterPlayer != null && (button ? r.canButton(shooterPlayer) : r.canPressPlate(shooterPlayer));
+            if (!allowed) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        if (entity instanceof Item item) {
+            UUID ownerId = item.getThrower() != null ? item.getThrower() : item.getOwner();
+            if (ownerId != null) {
+                Player owner = Bukkit.getPlayer(ownerId);
+                if (owner == null || !r.canPressPlate(owner)) {
+                    event.setCancelled(true);
+                }
+            }
+            return;
+        }
+        if (entity instanceof Tameable tameable && tameable.isTamed() && tameable.getOwnerUniqueId() != null) {
+            Player owner = Bukkit.getPlayer(tameable.getOwnerUniqueId());
+            if (owner != null && (button ? r.canButton(owner) : r.canPressPlate(owner))) {
+                return;
+            }
+            if (!r.canMobLoot()) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        if (entity instanceof LivingEntity) {
+            if (!r.canMobLoot()) {
+                Boolean hook = RedProtectAPI.hookAllowMobGrief(entity, r);
+                if (!Boolean.TRUE.equals(hook)) {
+                    event.setCancelled(true);
+                }
+            }
+            return;
+        }
+        event.setCancelled(true);
+    }
+
+    private Player resolvePlayer(Entity entity) {
+        if (entity instanceof Player p) {
+            return p;
+        }
+        if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            return resolvePlayer(shooter);
+        }
+        if (entity instanceof Tameable tameable && tameable.isTamed() && tameable.getOwnerUniqueId() != null) {
+            return Bukkit.getPlayer(tameable.getOwnerUniqueId());
+        }
+        return null;
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -510,7 +592,7 @@ public class BlockListener implements Listener {
                     continue;
                 }
             }
-            if (r != null && !r.canFire() || !cont.canWorldBreak(b)) {
+            if (r != null && !r.canExplode(e.getEntity()) || !cont.canWorldBreak(b)) {
                 RedProtect.get().logger.debug(LogLevel.BLOCKS, "canWorldBreak Called!");
                 //e.setCancelled(true);
                 toRemove.add(b);
@@ -586,32 +668,76 @@ public class BlockListener implements Listener {
 
         Block b = e.getBlock();
         Block bignit = e.getIgnitingBlock();
-
         Region r = RedProtect.get().getRegionManager().getTopRegion(b.getLocation());
-        if (r != null && !r.canFire()) {
-            if (e.getIgnitingEntity() != null) {
-                if (e.getIgnitingEntity() instanceof Player p) {
-                    if (!r.canBuild(p)) {
-                        RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.region.cantplace");
-                        e.setCancelled(true);
-                        return;
-                    }
-                } else {
-                    e.setCancelled(true);
-                    return;
-                }
-            }
+        if (r == null) {
+            return;
+        }
 
-            if (bignit != null && (bignit.getType().equals(Material.FIRE) || bignit.getType().name().contains("LAVA"))) {
-                e.setCancelled(true);
+        if (!r.canFire()) {
+            if (e.getCause().equals(IgniteCause.EXPLOSION) && e.getIgnitingEntity() != null && r.canExplode(e.getIgnitingEntity())) {
                 return;
             }
-            if (e.getCause().equals(IgniteCause.EXPLOSION) && r.canExplode(e.getIgnitingEntity())) {
-                return;
+            if (e.getIgnitingEntity() instanceof Player p) {
+                RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.region.cantplace");
             }
-            if (e.getCause().equals(IgniteCause.LIGHTNING) || e.getCause().equals(IgniteCause.EXPLOSION) || e.getCause().equals(IgniteCause.FIREBALL)) {
+            e.setCancelled(true);
+            return;
+        }
+
+        Entity ignitor = e.getIgnitingEntity();
+        if (ignitor instanceof Projectile projectile) {
+            if (!(projectile.getShooter() instanceof Player p) || !r.canBuild(p)) {
                 e.setCancelled(true);
             }
+            return;
+        }
+        if (ignitor instanceof Player p) {
+            if (!r.canBuild(p)) {
+                RedProtect.get().getLanguageManager().sendMessage(p, "blocklistener.region.cantplace");
+                e.setCancelled(true);
+            }
+            return;
+        }
+        if (ignitor != null) {
+            e.setCancelled(true);
+            return;
+        }
+        if (e.getCause().equals(IgniteCause.EXPLOSION) || e.getCause().equals(IgniteCause.FIREBALL)) {
+            if (!r.canExplode(null)) {
+                e.setCancelled(true);
+            }
+            return;
+        }
+        if (bignit != null && !e.getCause().equals(IgniteCause.LIGHTNING)) {
+            Region rsrc = RedProtect.get().getRegionManager().getTopRegion(bignit.getLocation());
+            if (rsrc != r && (rsrc == null || !rsrc.sameLeaders(r))) {
+                e.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTntPrime(TNTPrimeEvent e) {
+        Block block = e.getBlock();
+        Region r = RedProtect.get().getRegionManager().getTopRegion(block.getLocation());
+        if (r == null) {
+            return;
+        }
+        Entity primer = e.getPrimingEntity();
+        if (primer != null) {
+            if (!r.canExplode(primer)) {
+                e.setCancelled(true);
+            }
+            return;
+        }
+        Block primingBlock = e.getPrimingBlock();
+        if (primingBlock == null) {
+            e.setCancelled(true);
+            return;
+        }
+        Region sourceRegion = RedProtect.get().getRegionManager().getTopRegion(primingBlock.getLocation());
+        if (sourceRegion != r && (sourceRegion == null || !sourceRegion.sameLeaders(r))) {
+            e.setCancelled(true);
         }
     }
 
@@ -684,8 +810,24 @@ public class BlockListener implements Listener {
         RedProtect.get().logger.debug(LogLevel.BLOCKS, "Is BlockSpreadEvent event, source is " + bfrom.getType().name());
         Region rfrom = RedProtect.get().getRegionManager().getTopRegion(bfrom.getLocation());
         Region rto = RedProtect.get().getRegionManager().getTopRegion(bto.getLocation());
-        if ((e.getNewState().getType().equals(Material.FIRE) || e.getNewState().getType().name().contains("LAVA")) && rfrom != null && !rfrom.canFire()) {
-            e.setCancelled(true);
+        Material newType = e.getNewState().getType();
+        boolean fireLike = newType.equals(Material.FIRE) || newType.name().contains("LAVA");
+        if (fireLike) {
+            if (rfrom != null && !rfrom.canFire()) {
+                e.setCancelled(true);
+                return;
+            }
+            if (rto != null && !rto.canFire()) {
+                e.setCancelled(true);
+                return;
+            }
+            if (rfrom == null && rto != null) {
+                e.setCancelled(true);
+                return;
+            }
+            if (rfrom != null && rto != null && rfrom != rto && !rfrom.sameLeaders(rto)) {
+                e.setCancelled(true);
+            }
             return;
         }
 

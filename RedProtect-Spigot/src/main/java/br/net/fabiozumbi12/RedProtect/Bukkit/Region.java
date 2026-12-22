@@ -38,6 +38,7 @@ import org.bukkit.block.Sign;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 
 import java.util.*;
@@ -1304,7 +1305,52 @@ public class Region extends CoreRegion {
         if (hook != null) {
             return hook;
         }
-        return canFire();
+        if (!canFire()) {
+            return false;
+        }
+        return isExplosionActorAllowed(source);
+    }
+
+    private boolean isExplosionActorAllowed(Entity source) {
+        if (source == null) {
+            return false;
+        }
+        if (source instanceof Player p) {
+            return canBuild(p) || hasRegionBypass(p);
+        }
+        if (source instanceof TNTPrimed tnt) {
+            return isExplosionActorAllowed(tnt.getSource());
+        }
+        if (source instanceof Projectile projectile) {
+            return isProjectileOwnerAllowed(projectile);
+        }
+        if (source instanceof Tameable tameable && tameable.isTamed()) {
+            UUID ownerId = tameable.getOwnerUniqueId();
+            Player owner = ownerId == null ? null : Bukkit.getPlayer(ownerId);
+            return owner != null && (canBuild(owner) || hasRegionBypass(owner));
+        }
+        if (source instanceof LivingEntity) {
+            return canMobLoot();
+        }
+        return false;
+    }
+
+    private boolean isProjectileOwnerAllowed(Projectile projectile) {
+        ProjectileSource shooter = projectile.getShooter();
+        if (shooter instanceof Player p) {
+            return canBuild(p) || hasRegionBypass(p);
+        }
+        if (shooter instanceof Entity entity) {
+            return isExplosionActorAllowed(entity);
+        }
+        if (shooter instanceof Block block) {
+            return RedProtect.get().getRegionManager().getTopRegion(block.getLocation()) == this;
+        }
+        return false;
+    }
+
+    private boolean hasRegionBypass(Player p) {
+        return RedProtect.get().getPermissionHandler().hasPerm(p, "redprotect.bypass");
     }
 
     public boolean canFire() {
