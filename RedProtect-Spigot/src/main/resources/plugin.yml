@@ -145,6 +145,7 @@ permissions:
       redprotect.bypass.nether-roof: true
       redprotect.bypass.velocity: true
       redprotect.bypass.define-max-distance: true
+      redprotect.bypass.region-create: false
       redprotect.signspy: true
       redprotect.eco.use: true
       redprotect.eco.admin: true

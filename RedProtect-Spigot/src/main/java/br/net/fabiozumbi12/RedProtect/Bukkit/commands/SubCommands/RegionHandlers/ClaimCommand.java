@@ -30,6 +30,7 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.CommandHandlers;
 import br.net.fabiozumbi12.RedProtect.Bukkit.actions.DefineRegionBuilder;
+import br.net.fabiozumbi12.RedProtect.Bukkit.actions.RegionCreateGuard;
 import br.net.fabiozumbi12.RedProtect.Bukkit.commands.SubCommand;
 import br.net.fabiozumbi12.RedProtect.Bukkit.region.RegionBuilder;
 import br.net.fabiozumbi12.RedProtect.Core.region.PlayerRegion;
@@ -53,6 +54,9 @@ public class ClaimCommand implements SubCommand {
         }
 
         Player player = (Player) sender;
+        if (RegionCreateGuard.deny(player)) {
+            return true;
+        }
         String claimmode = RedProtect.get().getConfigManager().getWorldClaimType(player.getWorld().getName());
 
         if (!claimmode.equalsIgnoreCase("WAND") && !claimmode.equalsIgnoreCase("BOTH") && !RedProtect.get().getPermissionHandler().hasCommandPerm(player, "claim")) {
@@ -70,13 +74,18 @@ public class ClaimCommand implements SubCommand {
                 RegionBuilder rb2 = new DefineRegionBuilder(player, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player), name, new PlayerRegion(player.getUniqueId().toString(), player.getName()), new HashSet<>(), false);
                 if (rb2.ready()) {
                     Region r2 = rb2.build();
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
-                    RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
+                    Bukkit.getScheduler().runTask(RedProtect.get(), () -> {
+                        if (RegionCreateGuard.deny(player)) {
+                            return;
+                        }
+                        RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
+                        RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
-                    RedProtect.get().firstLocationSelections.remove(player);
-                    RedProtect.get().secondLocationSelections.remove(player);
+                        RedProtect.get().firstLocationSelections.remove(player);
+                        RedProtect.get().secondLocationSelections.remove(player);
 
-                    RedProtect.get().logger.addLog("(World " + r2.getWorld() + ") Player " + player.getName() + " CLAIMED region " + r2.getName());
+                        RedProtect.get().logger.addLog("(World " + r2.getWorld() + ") Player " + player.getName() + " CLAIMED region " + r2.getName());
+                    });
                 }
             });
             return true;
@@ -92,13 +101,18 @@ public class ClaimCommand implements SubCommand {
                 RegionBuilder rb2 = new DefineRegionBuilder(player, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player), name, new PlayerRegion(player.getUniqueId().toString(), player.getName()), new HashSet<>(), false);
                 if (rb2.ready()) {
                     Region r2 = rb2.build();
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
-                    RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
+                    Bukkit.getScheduler().runTask(RedProtect.get(), () -> {
+                        if (RegionCreateGuard.deny(player)) {
+                            return;
+                        }
+                        RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
+                        RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
-                    RedProtect.get().firstLocationSelections.remove(player);
-                    RedProtect.get().secondLocationSelections.remove(player);
+                        RedProtect.get().firstLocationSelections.remove(player);
+                        RedProtect.get().secondLocationSelections.remove(player);
 
-                    RedProtect.get().logger.addLog("(World " + r2.getWorld() + ") Player " + player.getName() + " CLAIMED region " + r2.getName());
+                        RedProtect.get().logger.addLog("(World " + r2.getWorld() + ") Player " + player.getName() + " CLAIMED region " + r2.getName());
+                    });
                 }
             });
             return true;
@@ -116,13 +130,18 @@ public class ClaimCommand implements SubCommand {
                 RegionBuilder rb2 = new DefineRegionBuilder(player, RedProtect.get().firstLocationSelections.get(player), RedProtect.get().secondLocationSelections.get(player), name, new PlayerRegion(player.getUniqueId().toString(), player.getName()), addedAdmins, false);
                 if (rb2.ready()) {
                     Region r2 = rb2.build();
-                    RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
-                    RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
+                    Bukkit.getScheduler().runTask(RedProtect.get(), () -> {
+                        if (RegionCreateGuard.deny(player)) {
+                            return;
+                        }
+                        RedProtect.get().getLanguageManager().sendMessage(player, RedProtect.get().getLanguageManager().get("cmdmanager.region.created").replace("{region}", r2.getName()));
+                        RedProtect.get().getRegionManager().add(r2, player.getWorld().getName());
 
-                    RedProtect.get().firstLocationSelections.remove(player);
-                    RedProtect.get().secondLocationSelections.remove(player);
+                        RedProtect.get().firstLocationSelections.remove(player);
+                        RedProtect.get().secondLocationSelections.remove(player);
 
-                    RedProtect.get().logger.addLog("(World " + r2.getWorld() + ") Player " + player.getName() + " CLAIMED region " + r2.getName());
+                        RedProtect.get().logger.addLog("(World " + r2.getWorld() + ") Player " + player.getName() + " CLAIMED region " + r2.getName());
+                    });
                 }
             });
             return true;

@@ -30,6 +30,7 @@ import br.net.fabiozumbi12.RedProtect.Bukkit.RedProtect;
 import br.net.fabiozumbi12.RedProtect.Bukkit.Region;
 import br.net.fabiozumbi12.RedProtect.Bukkit.API.RedProtectAPI;
 import br.net.fabiozumbi12.RedProtect.Bukkit.actions.EncompassRegionBuilder;
+import br.net.fabiozumbi12.RedProtect.Bukkit.actions.RegionCreateGuard;
 import br.net.fabiozumbi12.RedProtect.Bukkit.helpers.ContainerManager;
 import br.net.fabiozumbi12.RedProtect.Bukkit.region.RegionBuilder;
 import br.net.fabiozumbi12.RedProtect.Core.config.CoreConfigManager;
@@ -212,6 +213,10 @@ public class BlockListener implements Listener {
                 this.setErrorSign(e, p, RedProtect.get().getLanguageManager().get("blocklistener.region.claimmode"));
                 return;
             }
+            if (RegionCreateGuard.deny(p)) {
+                this.setErrorSign(e, p, RedProtect.get().getLanguageManager().get("regionbuilder.denied.gamemode"));
+                return;
+            }
 
             RedProtect.get().getLanguageManager().sendMessage(p, "regionbuilder.creating");
 
@@ -221,13 +226,15 @@ public class BlockListener implements Listener {
                 RegionBuilder rb = new EncompassRegionBuilder(e);
                 if (rb.ready()) {
                     Region r = rb.build();
-                    Bukkit.getScheduler().callSyncMethod(RedProtect.get(), () -> {
+                    Bukkit.getScheduler().runTask(RedProtect.get(), () -> {
+                        if (RegionCreateGuard.deny(p)) {
+                            return;
+                        }
                         sign.getSide(Side.FRONT).setLine(0, RedProtect.get().getLanguageManager().get("blocklistener.region.signcreated"));
                         sign.getSide(Side.FRONT).setLine(1, r.getName());
                         sign.update();
-                        return true;
+                        RedProtect.get().getRegionManager().add(r, r.getWorld());
                     });
-                    RedProtect.get().getRegionManager().add(r, r.getWorld());
                 }
             });
         } else if (RedProtect.get().getConfigManager().configRoot().region_settings.enable_flag_sign && line1.equalsIgnoreCase("[flag]") && signr != null) {
