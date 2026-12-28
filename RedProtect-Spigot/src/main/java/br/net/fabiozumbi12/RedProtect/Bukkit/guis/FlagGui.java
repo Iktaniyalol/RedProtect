@@ -32,6 +32,7 @@ import br.net.fabiozumbi12.RedProtect.Core.helpers.Replacer;
 import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -100,6 +101,7 @@ public class FlagGui implements Listener {
             "set-portal");
 
     private static final Map<String, Material> ADMIN_ICONS = buildAdminIcons();
+    private static final Map<String, String[]> FLAG_MODELS = buildFlagModels();
 
     private final boolean editable;
     private final boolean showAll;
@@ -235,20 +237,15 @@ public class FlagGui implements Listener {
         if (showAll) {
             this.guiItems[SLOT_INDICATOR] = this.navItem(Material.PAPER, RedProtect.get().guiLang.getFlagString("page")
                     .replace("{cur}", String.valueOf(this.page + 1))
-                    .replace("{max}", String.valueOf(this.maxPage)));
+                    .replace("{max}", String.valueOf(this.maxPage)), "4net_gui:mass/quests");
             if (this.page > 0) {
-                this.guiItems[SLOT_PREV] = this.navItem(Material.ARROW, RedProtect.get().guiLang.getFlagString("prevpage"));
+                this.guiItems[SLOT_PREV] = this.navItem(Material.ARROW, RedProtect.get().guiLang.getFlagString("prevpage"), "4net_gui:mass/previous");
             }
             if (this.page < this.maxPage - 1) {
-                this.guiItems[SLOT_NEXT] = this.navItem(Material.ARROW, RedProtect.get().guiLang.getFlagString("nextpage"));
+                this.guiItems[SLOT_NEXT] = this.navItem(Material.ARROW, RedProtect.get().guiLang.getFlagString("nextpage"), "4net_gui:mass/next");
             }
         }
 
-        for (int slot = 0; slot < this.size; slot++) {
-            if (this.guiItems[slot] == null) {
-                this.guiItems[slot] = RedProtect.get().getConfigManager().getGuiSeparator();
-            }
-        }
     }
 
     private int slotFor(int idx, int total) {
@@ -264,12 +261,38 @@ public class FlagGui implements Listener {
         return row * 9 + col;
     }
 
-    private ItemStack navItem(Material material, String text) {
+    private ItemStack navItem(Material material, String text, String model) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(translateAlternateColorCodes('&', text));
+        applyModel(meta, model);
         item.setItemMeta(meta);
         return item;
+    }
+
+    private static void applyModel(ItemMeta meta, String model) {
+        if (model == null || Bukkit.getServerResourcePack() == null) {
+            return;
+        }
+        NamespacedKey key = NamespacedKey.fromString(model);
+        if (key != null) {
+            meta.setItemModel(key);
+        }
+    }
+
+    private static void applyFlagModel(ItemMeta meta, String flag, Object value) {
+        String[] models = FLAG_MODELS.get(flag);
+        if (models == null) {
+            return;
+        }
+        String model = models[0];
+        if (value instanceof Boolean) {
+            String stateModel = (Boolean) value ? models[1] : models[2];
+            if (stateModel != null) {
+                model = stateModel;
+            }
+        }
+        applyModel(meta, model);
     }
 
     private void renderFlag(String flag, int slot) {
@@ -322,6 +345,7 @@ public class FlagGui implements Listener {
                 guiMeta.removeEnchant(enchType);
             }
             guiMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            applyFlagModel(guiMeta, flag, flagValue);
             this.guiItems[slot].setItemMeta(guiMeta);
         } catch (Exception e) {
             RedProtect.get().getLanguageManager().sendMessage(this.player, "gui.edit.itemerror", new Replacer[]{new Replacer("{flag}", flag)});
@@ -340,6 +364,95 @@ public class FlagGui implements Listener {
             return adminIcon;
         }
         return Material.BOOK;
+    }
+
+    private static Map<String, String[]> buildFlagModels() {
+        Map<String, String[]> models = new LinkedHashMap<>();
+        models.put("allow-break", new String[]{"4net_gui:e2/flag/by-id/allow-break", null, null});
+        models.put("allow-cmds", new String[]{"4net_gui:e2/flag/by-id/allow-cmds", null, null});
+        models.put("allow-create-portal", new String[]{"4net_gui:e2/flag/by-id/allow-create-portal", "4net_gui:e2/flag/by-id/allow-create-portal/true", "4net_gui:e2/flag/by-id/allow-create-portal/false"});
+        models.put("allow-effects", new String[]{"4net_gui:e2/flag/by-id/allow-effects", "4net_gui:e2/flag/by-id/allow-effects/true", "4net_gui:e2/flag/by-id/allow-effects/false"});
+        models.put("allow-enter-items", new String[]{"4net_gui:e2/flag/by-id/allow-enter-items", null, null});
+        models.put("allow-fly", new String[]{"4net_gui:e2/motif/flight", "4net_gui:e2/flag/e2_motif_flight/true", "4net_gui:e2/flag/e2_motif_flight/false"});
+        models.put("allow-home", new String[]{"4net_gui:mass/home", "4net_gui:e2/flag/mass_home/true", "4net_gui:e2/flag/mass_home/false"});
+        models.put("allow-mod", new String[]{"4net_gui:e2/flag/by-id/allow-mod", "4net_gui:e2/flag/by-id/allow-mod/true", "4net_gui:e2/flag/by-id/allow-mod/false"});
+        models.put("allow-place", new String[]{"4net_gui:e2/flag/by-id/allow-place", null, null});
+        models.put("allow-potions", new String[]{"4net_gui:e2/motif/potion", "4net_gui:e2/flag/e2_motif_potion/true", "4net_gui:e2/flag/e2_motif_potion/false"});
+        models.put("allow-spawner", new String[]{"4net_gui:e2/flag/by-id/allow-spawner", "4net_gui:e2/flag/by-id/allow-spawner/true", "4net_gui:e2/flag/by-id/allow-spawner/false"});
+        models.put("block-transform", new String[]{"4net_gui:e2/flag/by-id/block-transform", "4net_gui:e2/flag/by-id/block-transform/true", "4net_gui:e2/flag/by-id/block-transform/false"});
+        models.put("build", new String[]{"4net_gui:e2/flag/by-id/build", "4net_gui:e2/flag/by-id/build/true", "4net_gui:e2/flag/by-id/build/false"});
+        models.put("button", new String[]{"4net_gui:e2/motif/button", "4net_gui:e2/flag/e2_motif_button/true", "4net_gui:e2/flag/e2_motif_button/false"});
+        models.put("can-back", new String[]{"4net_gui:e2/flag/by-id/can-back", "4net_gui:e2/flag/by-id/can-back/true", "4net_gui:e2/flag/by-id/can-back/false"});
+        models.put("can-collide", new String[]{"4net_gui:e2/flag/by-id/can-collide", "4net_gui:e2/flag/by-id/can-collide/true", "4net_gui:e2/flag/by-id/can-collide/false"});
+        models.put("can-death", new String[]{"4net_gui:e2/flag/by-id/can-death", "4net_gui:e2/flag/by-id/can-death/true", "4net_gui:e2/flag/by-id/can-death/false"});
+        models.put("can-drop", new String[]{"4net_gui:v5/withdraw", "4net_gui:e2/flag/v5_withdraw/true", "4net_gui:e2/flag/v5_withdraw/false"});
+        models.put("can-grow", new String[]{"4net_gui:e2/flag/by-id/can-grow", "4net_gui:e2/flag/by-id/can-grow/true", "4net_gui:e2/flag/by-id/can-grow/false"});
+        models.put("can-hunger", new String[]{"4net_gui:e2/flag/by-id/can-hunger", "4net_gui:e2/flag/by-id/can-hunger/true", "4net_gui:e2/flag/by-id/can-hunger/false"});
+        models.put("can-move", new String[]{"4net_gui:e2/flag/by-id/can-move", "4net_gui:e2/flag/by-id/can-move/true", "4net_gui:e2/flag/by-id/can-move/false"});
+        models.put("can-pet", new String[]{"4net_gui:e2/flag/by-id/can-pet", "4net_gui:e2/flag/by-id/can-pet/true", "4net_gui:e2/flag/by-id/can-pet/false"});
+        models.put("can-pickup", new String[]{"4net_gui:v5/deposit", "4net_gui:e2/flag/v5_deposit/true", "4net_gui:e2/flag/v5_deposit/false"});
+        models.put("can-projectiles", new String[]{"4net_gui:e2/flag/by-id/can-projectiles", "4net_gui:e2/flag/by-id/can-projectiles/true", "4net_gui:e2/flag/by-id/can-projectiles/false"});
+        models.put("chest", new String[]{"4net_gui:e2/flag/by-id/chest", "4net_gui:e2/flag/by-id/chest/true", "4net_gui:e2/flag/by-id/chest/false"});
+        models.put("cmd-onhealth", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("cropsfarm", new String[]{"4net_gui:e2/flag/by-id/cropsfarm", "4net_gui:e2/flag/by-id/cropsfarm/true", "4net_gui:e2/flag/by-id/cropsfarm/false"});
+        models.put("deny-break", new String[]{"4net_gui:e2/flag/by-id/deny-break", null, null});
+        models.put("deny-cmds", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("deny-enter-items", new String[]{"4net_gui:e2/flag/by-id/deny-enter-items", null, null});
+        models.put("deny-exit-items", new String[]{"4net_gui:e2/flag/by-id/deny-exit-items", null, null});
+        models.put("deny-place", new String[]{"4net_gui:e2/flag/by-id/deny-place", null, null});
+        models.put("door", new String[]{"4net_gui:e2/motif/door", "4net_gui:e2/flag/e2_motif_door/true", "4net_gui:e2/flag/e2_motif_door/false"});
+        models.put("effects", new String[]{"4net_gui:e2/motif/potion", "4net_gui:e2/flag/e2_motif_potion/true", "4net_gui:e2/flag/e2_motif_potion/false"});
+        models.put("ender-chest", new String[]{"4net_gui:e2/flag/by-id/ender-chest", "4net_gui:e2/flag/by-id/ender-chest/true", "4net_gui:e2/flag/by-id/ender-chest/false"});
+        models.put("enderpearl", new String[]{"4net_gui:e2/flag/by-id/teleport", "4net_gui:e2/flag/by-id/teleport/true", "4net_gui:e2/flag/by-id/teleport/false"});
+        models.put("enter", new String[]{"4net_gui:e2/motif/door", "4net_gui:e2/flag/e2_motif_door/true", "4net_gui:e2/flag/e2_motif_door/false"});
+        models.put("exit", new String[]{"4net_gui:e2/flag/by-id/exit", "4net_gui:e2/flag/by-id/exit/true", "4net_gui:e2/flag/by-id/exit/false"});
+        models.put("fire", new String[]{"4net_gui:e2/motif/flame", "4net_gui:e2/flag/e2_motif_flame/true", "4net_gui:e2/flag/e2_motif_flame/false"});
+        models.put("fishing", new String[]{"4net_gui:mass/fishman", "4net_gui:e2/flag/mass_fishman/true", "4net_gui:e2/flag/mass_fishman/false"});
+        models.put("flow", new String[]{"4net_gui:e2/motif/water", "4net_gui:e2/flag/e2_motif_water/true", "4net_gui:e2/flag/e2_motif_water/false"});
+        models.put("flow-damage", new String[]{"4net_gui:e2/motif/flame", "4net_gui:e2/flag/e2_motif_flame/true", "4net_gui:e2/flag/e2_motif_flame/false"});
+        models.put("for-sale", new String[]{"4net_gui:mass/trade", "4net_gui:e2/flag/mass_trade/true", "4net_gui:e2/flag/mass_trade/false"});
+        models.put("forcefly", new String[]{"4net_gui:e2/motif/flight", "4net_gui:e2/flag/e2_motif_flight/true", "4net_gui:e2/flag/e2_motif_flight/false"});
+        models.put("gamemode", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("gravity", new String[]{"4net_gui:e2/flag/by-id/gravity", "4net_gui:e2/flag/by-id/gravity/true", "4net_gui:e2/flag/by-id/gravity/false"});
+        models.put("iceform-player", new String[]{"4net_gui:e2/motif/ice", "4net_gui:e2/flag/e2_motif_ice/true", "4net_gui:e2/flag/e2_motif_ice/false"});
+        models.put("iceform-world", new String[]{"4net_gui:e2/motif/ice", "4net_gui:e2/flag/e2_motif_ice/true", "4net_gui:e2/flag/e2_motif_ice/false"});
+        models.put("invincible", new String[]{"4net_gui:e2/flag/by-id/invincible", "4net_gui:e2/flag/by-id/invincible/true", "4net_gui:e2/flag/by-id/invincible/false"});
+        models.put("keep-inventory", new String[]{"4net_gui:e2/flag/by-id/keep-inventory", "4net_gui:e2/flag/by-id/keep-inventory/true", "4net_gui:e2/flag/by-id/keep-inventory/false"});
+        models.put("keep-levels", new String[]{"4net_gui:e2/motif/potion", "4net_gui:e2/flag/e2_motif_potion/true", "4net_gui:e2/flag/e2_motif_potion/false"});
+        models.put("leaves-decay", new String[]{"4net_gui:e2/flag/by-id/leaves-decay", "4net_gui:e2/flag/by-id/leaves-decay/true", "4net_gui:e2/flag/by-id/leaves-decay/false"});
+        models.put("lever", new String[]{"4net_gui:e2/flag/by-id/lever", "4net_gui:e2/flag/by-id/lever/true", "4net_gui:e2/flag/by-id/lever/false"});
+        models.put("max-players", new String[]{"4net_gui:mass/profile", "4net_gui:e2/flag/mass_profile/true", "4net_gui:e2/flag/mass_profile/false"});
+        models.put("minecart", new String[]{"4net_gui:e2/motif/minecart", "4net_gui:e2/flag/e2_motif_minecart/true", "4net_gui:e2/flag/e2_motif_minecart/false"});
+        models.put("minefarm", new String[]{"4net_gui:e2/flag/by-id/minefarm", "4net_gui:e2/flag/by-id/minefarm/true", "4net_gui:e2/flag/by-id/minefarm/false"});
+        models.put("mob-loot", new String[]{"4net_gui:e2/flag/by-id/mob-loot", "4net_gui:e2/flag/by-id/mob-loot/true", "4net_gui:e2/flag/by-id/mob-loot/false"});
+        models.put("particles", new String[]{"4net_gui:mass/particles", "4net_gui:e2/flag/mass_particles/true", "4net_gui:e2/flag/mass_particles/false"});
+        models.put("passives", new String[]{"4net_gui:e2/flag/by-id/passives", "4net_gui:e2/flag/by-id/passives/true", "4net_gui:e2/flag/by-id/passives/false"});
+        models.put("player-damage", new String[]{"4net_gui:e2/flag/by-id/player-damage", "4net_gui:e2/flag/by-id/player-damage/true", "4net_gui:e2/flag/by-id/player-damage/false"});
+        models.put("player-enter-command", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("player-exit-command", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("portal-enter", new String[]{"4net_gui:mass/portal_warp", "4net_gui:e2/flag/mass_portal_warp/true", "4net_gui:e2/flag/mass_portal_warp/false"});
+        models.put("portal-exit", new String[]{"4net_gui:mass/portal_warp", "4net_gui:e2/flag/mass_portal_warp/true", "4net_gui:e2/flag/mass_portal_warp/false"});
+        models.put("press-plate", new String[]{"4net_gui:e2/motif/plate", "4net_gui:e2/flag/e2_motif_plate/true", "4net_gui:e2/flag/e2_motif_plate/false"});
+        models.put("push-and-pull", new String[]{"4net_gui:e2/flag/by-id/push-and-pull", "4net_gui:e2/flag/by-id/push-and-pull/true", "4net_gui:e2/flag/by-id/push-and-pull/false"});
+        models.put("pvp", new String[]{"4net_gui:mass/pvp", "4net_gui:e2/flag/mass_pvp/true", "4net_gui:e2/flag/mass_pvp/false"});
+        models.put("pvparena", new String[]{"4net_gui:mass/pvp", "4net_gui:e2/flag/mass_pvp/true", "4net_gui:e2/flag/mass_pvp/false"});
+        models.put("redstone", new String[]{"4net_gui:e2/flag/by-id/redstone", "4net_gui:e2/flag/by-id/redstone/true", "4net_gui:e2/flag/by-id/redstone/false"});
+        models.put("respawn-location", new String[]{"4net_gui:e2/flag/by-id/respawn-location", null, null});
+        models.put("server-enter-command", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("server-exit-command", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("set-portal", new String[]{"4net_gui:mass/portal_warp", "4net_gui:e2/flag/mass_portal_warp/true", "4net_gui:e2/flag/mass_portal_warp/false"});
+        models.put("show-map", new String[]{"4net_gui:e2/flag/by-id/show-map", "4net_gui:e2/flag/by-id/show-map/true", "4net_gui:e2/flag/by-id/show-map/false"});
+        models.put("sign", new String[]{"4net_gui:mass/commands", "4net_gui:e2/flag/mass_commands/true", "4net_gui:e2/flag/mass_commands/false"});
+        models.put("silent", new String[]{"4net_gui:e2/motif/sound", "4net_gui:e2/flag/e2_motif_sound/true", "4net_gui:e2/flag/e2_motif_sound/false"});
+        models.put("smart-door", new String[]{"4net_gui:e2/motif/door", "4net_gui:e2/flag/e2_motif_door/true", "4net_gui:e2/flag/e2_motif_door/false"});
+        models.put("spawn-animals", new String[]{"4net_gui:e2/flag/by-id/spawn-animals", "4net_gui:e2/flag/by-id/spawn-animals/true", "4net_gui:e2/flag/by-id/spawn-animals/false"});
+        models.put("spawn-monsters", new String[]{"4net_gui:e2/flag/by-id/spawn-monsters", "4net_gui:e2/flag/by-id/spawn-monsters/true", "4net_gui:e2/flag/by-id/spawn-monsters/false"});
+        models.put("spawn-wither", new String[]{"4net_gui:e2/flag/by-id/spawn-wither", "4net_gui:e2/flag/by-id/spawn-wither/true", "4net_gui:e2/flag/by-id/spawn-wither/false"});
+        models.put("teleport", new String[]{"4net_gui:e2/flag/by-id/teleport", "4net_gui:e2/flag/by-id/teleport/true", "4net_gui:e2/flag/by-id/teleport/false"});
+        models.put("treefarm", new String[]{"4net_gui:e2/flag/by-id/treefarm", "4net_gui:e2/flag/by-id/treefarm/true", "4net_gui:e2/flag/by-id/treefarm/false"});
+        models.put("up-skills", new String[]{"4net_gui:mass/smith", "4net_gui:e2/flag/mass_smith/true", "4net_gui:e2/flag/mass_smith/false"});
+        models.put("use-potions", new String[]{"4net_gui:e2/motif/potion", "4net_gui:e2/flag/e2_motif_potion/true", "4net_gui:e2/flag/e2_motif_potion/false"});
+        return Collections.unmodifiableMap(models);
     }
 
     private static Map<String, Material> buildAdminIcons() {
@@ -384,6 +497,7 @@ public class FlagGui implements Listener {
         icons.put("exit", Material.LEATHER_BOOTS);
         icons.put("up-skills", Material.ANVIL);
         icons.put("for-sale", Material.EMERALD);
+        icons.put("enderpearl", Material.ENDER_PEARL);
         icons.put("set-portal", Material.FLINT_AND_STEEL);
         icons.put("respawn-location", Material.RESPAWN_ANCHOR);
         icons.put("particles", Material.BLAZE_POWDER);
@@ -421,15 +535,17 @@ public class FlagGui implements Listener {
 
         if (this.editable) {
             for (int i = 0; i < this.size; i++) {
-                try {
-                    String flag = this.inv.getItem(i).getItemMeta().getLore().get(1).replace("§0", "");
-                    if (RedProtect.get().getConfigManager().getDefFlags().contains(flag)) {
-                        RedProtect.get().getConfigManager().setGuiSlot(flag, i);
-                    }
-                } catch (Exception e) {
-                    RedProtect.get().getLanguageManager().sendMessage(this.player, "gui.edit.error");
-                    close(false);
-                    return;
+                ItemStack item = this.inv.getItem(i);
+                if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+                    continue;
+                }
+                List<String> lore = item.getItemMeta().getLore();
+                if (lore == null || lore.size() < 2) {
+                    continue;
+                }
+                String flag = lore.get(1).replace("§0", "");
+                if (RedProtect.get().getConfigManager().getDefFlags().contains(flag)) {
+                    RedProtect.get().getConfigManager().setGuiSlot(flag, i);
                 }
             }
             RedProtect.get().getConfigManager().saveGui();
@@ -586,6 +702,7 @@ public class FlagGui implements Listener {
             Collections.addAll(lore, line.split("\n"));
         }
         itemMeta.setLore(lore);
+        applyFlagModel(itemMeta, flag, this.region.getFlags().get(flag));
         event.getCurrentItem().setItemMeta(itemMeta);
 
         RedProtect.get().logger.addLog("(World " + this.region.getWorld() + ") Player " + player.getName() + " CHANGED flag " + flag + " of region " + this.region.getName() + " to " + flagString);
