@@ -23,6 +23,31 @@ class WindChargeProtectionPolicyTest {
     }
 
     @Test
+    void allowsRegionEffectForTrustedShooter() {
+        assertTrue(WindChargeProtectionPolicy.canAffectRegion(true, true, false));
+        assertTrue(WindChargeProtectionPolicy.canAffectRegion(true, false, true));
+    }
+
+    @Test
+    void deniesRegionEffectForOutsiderOrWhenPushAndPullDisabled() {
+        assertFalse(WindChargeProtectionPolicy.canAffectRegion(true, false, false));
+        assertFalse(WindChargeProtectionPolicy.canAffectRegion(false, true, true));
+    }
+
+    @Test
+    void allowsPlayerPushOnlyInPvpRegion() {
+        assertTrue(WindChargeProtectionPolicy.canPushTarget(false, true, true));
+        assertTrue(WindChargeProtectionPolicy.canPushTarget(true, true, true));
+        assertFalse(WindChargeProtectionPolicy.canPushTarget(true, false, true));
+    }
+
+    @Test
+    void allowsMobPushOnlyForTrustedShooter() {
+        assertTrue(WindChargeProtectionPolicy.canPushTarget(true, false, false));
+        assertFalse(WindChargeProtectionPolicy.canPushTarget(false, true, false));
+    }
+
+    @Test
     void detectsExplosionSphereTouchingRegionBeyondItsCenter() {
         assertTrue(WindChargeProtectionPolicy.sphereIntersectsBox(
                 0.0, 64.5, 0.5, 2.0,

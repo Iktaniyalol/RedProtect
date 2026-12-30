@@ -531,6 +531,8 @@ public class BlockListener implements Listener {
                 if (owner == null || !r.canPressPlate(owner)) {
                     event.setCancelled(true);
                 }
+            } else if (!r.getFlagBool("press-plate")) {
+                event.setCancelled(true);
             }
             return;
         }
@@ -575,6 +577,8 @@ public class BlockListener implements Listener {
         List<Block> toRemove = new ArrayList<>();
 
         Region or = RedProtect.get().getRegionManager().getTopRegion(e.getEntity().getLocation());
+        Player windChargeShooter = e.getEntity() instanceof AbstractWindCharge charge
+                && charge.getShooter() instanceof Player shooter ? shooter : null;
         for (Block b : e.blockList()) {
             if (b == null) {
                 continue;
@@ -588,6 +592,12 @@ public class BlockListener implements Listener {
                     toRemove.add(b);
                     continue;
                 }
+            }
+            if (windChargeShooter != null) {
+                if (!cont.canWorldBreak(b) || (r != null && !r.canWindCharge(windChargeShooter))) {
+                    toRemove.add(b);
+                }
+                continue;
             }
             // External protection hooks (Clans war explosions).
             if (r != null) {

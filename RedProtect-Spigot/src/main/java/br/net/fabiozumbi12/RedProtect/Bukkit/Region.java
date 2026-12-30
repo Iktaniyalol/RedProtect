@@ -28,6 +28,7 @@ package br.net.fabiozumbi12.RedProtect.Bukkit;
 
 import br.net.fabiozumbi12.RedProtect.Bukkit.API.events.ChangeRegionFlagEvent;
 import br.net.fabiozumbi12.RedProtect.Bukkit.helpers.EconomyManager;
+import br.net.fabiozumbi12.RedProtect.Bukkit.listeners.WindChargeProtectionPolicy;
 import br.net.fabiozumbi12.RedProtect.Bukkit.hooks.SimpleClansHook;
 import br.net.fabiozumbi12.RedProtect.Core.config.CoreConfigManager;
 import br.net.fabiozumbi12.RedProtect.Core.region.CoreRegion;
@@ -1379,6 +1380,11 @@ public class Region extends CoreRegion {
         if (p == null) return canPushAndPull();
         if (!flagExists("push-and-pull")) return true;
         return getFlagBool("push-and-pull") || checkAllowedPlayer(p, "push-and-pull");
+    }
+
+    public boolean canWindCharge(Player p) {
+        if (p == null) return false;
+        return WindChargeProtectionPolicy.canAffectRegion(canPushAndPull(p), canBuild(p), hasRegionBypass(p));
     }
     //--------------------------------------------------------------//
 
